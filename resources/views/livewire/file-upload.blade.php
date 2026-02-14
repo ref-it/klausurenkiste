@@ -15,7 +15,7 @@
             <flux:input type="text" wire:model="title" />
             <flux:error name="title" />
         </flux:field>
-        <div class="grid sm:grid-cols-2 gap-6">
+        <div class="grid sm:grid-cols-[2fr_1fr] gap-6">
             <flux:field>
                 <flux:legend>{{ __('documents.module') }}</flux:legend>
                 <flux:select
