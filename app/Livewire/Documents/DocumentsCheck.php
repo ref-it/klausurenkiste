@@ -16,6 +16,9 @@ class DocumentsCheck extends Component
     #[Locked]
     public $id;
 
+    #[Locked]
+    public $submittingUser;
+
     public string $title;
     public string $description;
     public int $module;
@@ -53,6 +56,7 @@ class DocumentsCheck extends Component
             ->get();
 
         $doctypes = DocumentType::get();
+        $this->submittingUser = $document->user;
         $user = User::where('id', $document->user)->first();
 
         return view('livewire.documents.documents-check', [
@@ -89,6 +93,11 @@ class DocumentsCheck extends Component
             'document_type' => $this->documentType,
             'credits' => $this->credits,
             'approved' => true,
+        ]);
+
+        $user = User::where('id', $this->submittingUser)->first();
+        $user->update([
+            'credits' => $user->credits + $this->credits,
         ]);
 
         Flux::toast(variant: 'success', text: trans('admin.changesSaved'));
