@@ -5,16 +5,24 @@ namespace App\Livewire\Admin;
 use App\Models\Faculty;
 use App\Models\Module;
 use Flux\Flux;
-use Livewire\Attributes\Validate;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class ModulesAdd extends Component
 {
-    #[Validate('required')]
     public string $title = "";
-
-    #[Validate('required')]
     public $faculty;
+
+    protected function rules()
+    {
+        return [
+            'title' => [
+                'required',
+                Rule::unique('modules'), 
+            ],
+            'faculty' => 'required',
+        ];
+    }
 
     public function render()
     {
