@@ -4,7 +4,7 @@
     <div class="space-y-6">
         <flux:field>
             <flux:legend>{{ __('admin.title') }}</flux:legend>
-            <flux:input type="text" wire:model="title" />
+            <flux:input type="text" wire:model.live="title" />
             <flux:error name="title" />
         </flux:field>
         <flux:field>
