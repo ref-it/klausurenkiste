@@ -30,7 +30,7 @@
     </div>
 
     <div class="flex gap-2 justify-end">
-        <flux:button icon="ban" wire:navigate href="{{ route('admin.faculties') }}">{{ __('common.cancel') }}</flux:button>
+        <flux:button icon="ban" wire:navigate href="{{ route('admin.modules') }}">{{ __('common.cancel') }}</flux:button>
         <flux:button variant="primary" icon="plus" wire:click="save">{{ __('common.add') }}</flux:button>
     </div>
 </div>
