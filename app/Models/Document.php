@@ -13,6 +13,7 @@ class Document extends Model
         'title',
         'description',
         'module',
+        'semester',
         'document_type',
         'user',
         'credits',
