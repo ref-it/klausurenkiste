@@ -5,6 +5,7 @@ namespace App\Livewire\Documents;
 use App\Models\Document;
 use App\Models\DocumentType;
 use App\Models\Module;
+use App\Models\Semester;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
