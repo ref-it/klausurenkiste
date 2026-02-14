@@ -28,6 +28,9 @@ class DocumentsIndex extends Component
     public array $documentType = [];
 
     #[Url]
+    public array $semester = [];
+
+    #[Url]
     public ?int $downloads = null;
 
     #[Url]
@@ -72,6 +75,18 @@ class DocumentsIndex extends Component
             });
         }
 
+        if (count($this->semester) > 0) {
+            $documentsQuery->where(function (Builder $semesterQuery) {
+                foreach ($this->semester as $key => $semester) {
+                    if ($key === 0) {
+                        $semesterQuery->where('documents.semester', $semester);
+                    } else {
+                        $semesterQuery->orWhere('documents.semester', $semester);
+                    }
+                }
+            });
+        }
+
         $documentsQuery->tap(fn ($query) => $this->sortBy ? $query->orderBy($this->sortBy, $this->sortDirection) : $query)
             ->where('documents.module', $this->id)
             ->where('documents.rejected', false)
@@ -106,11 +121,13 @@ class DocumentsIndex extends Component
             ->first();
 
         $doctypes = DocumentType::orderBy('title_de')->get();
+        $semesters = Semester::orderBy('id', 'desc')->get();
 
         return view('livewire.documents.documents-index', [
             'documents' => $documents,
             'module' => $module,
             'doctypes' => $doctypes,
+            'semesters' => $semesters,
         ]);
     }
 

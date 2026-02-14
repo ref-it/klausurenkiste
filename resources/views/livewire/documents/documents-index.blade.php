@@ -39,6 +39,19 @@
                 </flux:pillbox>
             </div>
             <div>
+                <flux:pillbox multiple searchable wire:model.change="semester" label="{{ __('documents.semester') }}" placeholder="{{ __('documents.selectSemesters') }}">
+                    @foreach($semesters as $semester)
+                        <flux:pillbox.option value="{{ $semester->id }}">
+                            @if(app()->getLocale() === "en")
+                                {{ $semester->title_en }}
+                            @else
+                                {{ $semester->title_de }}
+                            @endif
+                        </flux:pillbox.option>
+                    @endforeach
+                </flux:pillbox>
+            </div>
+            <div>
                 <flux:field>
                     <flux:label>{{ __('documents.downloads') }}</flux:label>
                     <flux:input.group>
