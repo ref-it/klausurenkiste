@@ -96,6 +96,14 @@
                     </flux:table.column>
                     <flux:table.column
                         sortable
+                        :sorted="$sortBy === 'semester_de'"
+                        :direction="$sortDirection"
+                        wire:click="sort('semester_de')"
+                    >
+                        {{ __('documents.semester') }}
+                    </flux:table.column>
+                    <flux:table.column
+                        sortable
                         :sorted="$sortBy === 'documents.downloads'"
                         :direction="$sortDirection"
                         wire:click="sort('documents.downloads')"
@@ -140,6 +148,13 @@
                                     {{ $doc->doctype_en }}
                                 @else
                                     {{ $doc->doctype_de }}
+                                @endif
+                            </flux:table.cell>
+                            <flux:table.cell>
+                                @if(app()->getLocale() === "en")
+                                    {{ $doc->semester_en }}
+                                @else
+                                    {{ $doc->semester_de }}
                                 @endif
                             </flux:table.cell>
                             <flux:table.cell>{{ $doc->downloads }}</flux:table.cell>

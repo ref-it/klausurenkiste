@@ -77,9 +77,12 @@ class DocumentsIndex extends Component
             ->where('documents.rejected', false)
             ->join('document_types', 'document_types.id', '=', 'documents.document_type')
             ->join('files', 'files.document', '=', 'documents.id')
+            ->join('semesters', 'semesters.id', '=', 'documents.semester')
             ->select(
                 'documents.id',
                 'documents.title',
+                'semesters.title_de as semester_de',
+                'semesters.title_en as semester_en',
                 'files.mimetype',
                 'documents.downloads',
                 'documents.approved',
