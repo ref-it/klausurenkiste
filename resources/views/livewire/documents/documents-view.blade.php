@@ -13,11 +13,11 @@
             </flux:card>
             <flux:card class="px-4 pt-2 pb-3">
                 <flux:field>
-                    <flux:label>{{ __('documents.faculty') }}</flux:label>
+                    <flux:label>{{ __('documents.semester') }}</flux:label>
                     @if(app()->getLocale() === "en")
-                        <span class="block">{{ $document->faculty_en }}</span>
+                        <span class="block">{{ $document->semester_en }}</span>
                     @else
-                        <span class="block">{{ $document->faculty_de }}</span>
+                        <span class="block">{{ $document->semester_de }}</span>
                     @endif
                 </flux:field>
             </flux:card>
@@ -56,15 +56,6 @@
                     </flux:field>
                 </flux:card>
             @endif
-
-            <flux:card class="px-4 pt-2 pb-3">
-                <flux:field>
-                    <flux:label>{{ __('documents.submittedOn') }}</flux:label>
-                    <span class="block">
-                        {{ \Carbon\Carbon::parse($document->created_at)->format('Y-m-d h:i') }}
-                    </span>
-                </flux:field>
-            </flux:card>
                 
             <flux:card class="px-4 pt-2 pb-3">
                 <flux:field>
