@@ -27,7 +27,7 @@ class DocumentsView extends Component
         $document = Document::where('documents.id', $this->id)
             ->join('modules', 'modules.id', '=', 'documents.module')
             ->join('document_types', 'document_types.id', '=', 'documents.document_type')
-            ->join()
+            ->join('semesters', 'semesters.id', '=', 'documents.semester')
             ->select(
                 'documents.id',
                 'documents.title',
