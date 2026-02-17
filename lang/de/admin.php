@@ -6,7 +6,7 @@ return [
     'addSemester' => 'Semester hinzufügen',
     'administration' => 'Verwaltung',
     'anonymize' => 'Anonymisieren',
-    'approve' => '',
+    'approve' => 'Genehmigen',
     'checkChangedDocument' => 'Überprüfe ein verändertes Dokument',
     'checkNewDocument' => 'Überprüfe ein neues Dokument',
     'changesSaved' => 'Die Änderungen wurden gespeichert.',
