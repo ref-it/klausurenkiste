@@ -1,6 +1,6 @@
 <?php
 return [
-    'admin' => '',
+    'admin' => 'Administrator:in',
     'editor' => '',
-    'student' => '',
+    'student' => 'Student:in',
 ];
