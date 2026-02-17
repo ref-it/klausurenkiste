@@ -7,7 +7,7 @@
                     {{ $module->faculty_en }}
                 @else
                     {{ $module->faculty_de }}
-                @endif->count()
+                @endif
             </flux:badge>
             <flux:badge color="{{ config('app.color_accent') }}">{{ $documents->total() }} {{ trans_choice('documents.documentsWithCount', $documents->total()) }}</flux:badge>
         </div>
