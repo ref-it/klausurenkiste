@@ -13,6 +13,7 @@ class EditedDocument extends Model
         'title',
         'description',
         'module',
+        'semester',
         'document_type',
         'user',
     ];
