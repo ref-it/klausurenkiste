@@ -59,6 +59,21 @@
             </flux:field>
 
             <flux:field>
+                <flux:legend>{{ __('documents.semester') }}</flux:legend>
+                <flux:select variant="listbox" searchable wire:model="semester">
+                    @foreach($semesters as $semester)
+                        <flux:select.option value="{{ $semester->id }}">
+                            @if(app()->getLocale() === "en")
+                                {{ $semester->title_en }}
+                            @else
+                                {{ $semester->title_de }}
+                            @endif
+                        </flux:select.option>
+                    @endforeach
+                </flux:select>
+            </flux:field>
+
+            <flux:field>
                 <flux:legend>{{ __('documents.documentType') }}</flux:legend>
                 <flux:select variant="listbox" searchable wire:model="documentType">
                     @foreach($doctypes as $doctype)

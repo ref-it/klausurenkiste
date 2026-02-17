@@ -6,6 +6,7 @@ use App\Models\Document;
 use App\Models\DocumentType;
 use App\Models\EditedDocument;
 use App\Models\Module;
+use App\Models\Semester;
 use App\Models\User;
 use Flux\Flux;
 use Livewire\Attributes\Locked;
@@ -25,6 +26,9 @@ class DocumentsEdit extends Component
 
     #[Validate('required')]
     public $module;
+
+    #[Validate('required')]
+    public $semester;
 
     #[Validate('required')]
     public $documentType;
@@ -49,6 +53,7 @@ class DocumentsEdit extends Component
         $this->title = $document->title;
         $this->description = $document->description;
         $this->module = $document->module;
+        $this->semester = $document->semester;
         $this->documentType = $document->document_type;
 
         $modules = Module::orderBy('modules.title')
@@ -62,12 +67,14 @@ class DocumentsEdit extends Component
             ->get();
 
         $doctypes = DocumentType::get();
+        $semesters = Semester::get();
         $user = User::where('id', $document->user)->first();
 
         return view('livewire.documents.documents-edit', [
             'created_at' => $document->created_at,
             'updated_at' => $document->updated_at,
             'modules' => $modules,
+            'semesters' => $semesters,
             'doctypes' => $doctypes,
             'user' => $user,
         ]);
@@ -80,6 +87,7 @@ class DocumentsEdit extends Component
             'title' => $this->title,
             'description' => $this->description,
             'module' => $this->module,
+            'semester' => $this->semester,
             'document_type' => $this->documentType,
             'user' => auth()->user()->id,
         ]);
