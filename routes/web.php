@@ -42,4 +42,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/semesters/{id}/edit', \App\Livewire\Admin\SemestersEdit::class)->name('admin.semesters.edit')->can('admin');
 });
 
+Route::get('/imprint', function (){
+    return redirect(config('app.imprint_url'));
+})->name('imprint');
+
+Route::get('/privacy', function (){
+    return redirect(config('app.privacy_url'));
+})->name('privacy');
+
+Route::get('/source-code', function (){
+    return redirect(config('app.source_code_url'));
+})->name('source-code');
+
+Route::get('/translate', function (){
+    return redirect(config('app.translate_url'));
+})->name('translate');
+
+
 require __DIR__.'/auth.php';

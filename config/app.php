@@ -135,4 +135,10 @@ return [
     'credits_start' => env('CREDITS_START', 0),
     'credits_rating_good' => env('CREDITS_RATING_GOOD', 0),
     'credits_rating_submitted' => env('CREDITS_RATING_SUBMITTED', 0),
+
+    // Links
+    'imprint_url' => env('IMPRINT_URL', ''),
+    'privacy_url' => env('PRIVACY_URL', ''),
+    'source_code_url' => env('SOURCE_CODE_URL', ''),
+    'translate_url' => env('TRANSLATE_URL', ''),
 ];
