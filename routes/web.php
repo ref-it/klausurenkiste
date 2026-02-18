@@ -54,6 +54,10 @@ Route::get('/source-code', function (){
     return redirect(config('app.source_code_url'));
 })->name('source-code');
 
+Route::get('/contributors', function (){
+    return redirect(config('app.contributors_url'));
+})->name('contributors');
+
 Route::get('/translate', function (){
     return redirect(config('app.translate_url'));
 })->name('translate');

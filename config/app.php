@@ -140,5 +140,6 @@ return [
     'imprint_url' => env('IMPRINT_URL', ''),
     'privacy_url' => env('PRIVACY_URL', ''),
     'source_code_url' => env('SOURCE_CODE_URL', ''),
+    'contributors_url' => env('CONTRIBUTORS_URL', ''),
     'translate_url' => env('TRANSLATE_URL', ''),
 ];
