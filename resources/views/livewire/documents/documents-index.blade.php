@@ -26,7 +26,7 @@
                 <flux:input icon="search" label="{{ __('admin.title') }}" wire:model.live="documentTitle" clearable />
             </div>
             <div>
-                <flux:pillbox multiple searchable wire:model.change="documentType" label="{{ __('documents.documentType') }}" placeholder="{{ __('documents.selectDocumentTypes') }}">
+                <flux:pillbox multiple searchable wire:model.live="documentType" label="{{ __('documents.documentType') }}" placeholder="{{ __('documents.selectDocumentTypes') }}">
                     @foreach($doctypes as $doctype)
                         <flux:pillbox.option value="{{ $doctype->id }}">
                             @if(app()->getLocale() === "en")
@@ -39,7 +39,7 @@
                 </flux:pillbox>
             </div>
             <div>
-                <flux:pillbox multiple searchable wire:model.change="semester" label="{{ __('documents.semester') }}" placeholder="{{ __('documents.selectSemesters') }}">
+                <flux:pillbox multiple searchable wire:model.live="semester" label="{{ __('documents.semester') }}" placeholder="{{ __('documents.selectSemesters') }}">
                     @foreach($semesters as $semester)
                         <flux:pillbox.option value="{{ $semester->id }}">
                             @if(app()->getLocale() === "en")
@@ -64,22 +64,6 @@
                             <flux:select.option value="!=">≠</flux:select.option>
                         </flux:select>
                         <flux:input type="number" wire:model.live="downloads" clearable min="0" />
-                    </flux:input.group>
-                </flux:field>
-            </div>
-            <div>
-                <flux:field>
-                    <flux:label>{{ __('documents.submittedOn') }}</flux:label>
-                    <flux:input.group>
-                        <flux:select class="max-w-fit" wire:model.change="submissionDateRelation">
-                            <flux:select.option value=">=">≥</flux:select.option>
-                            <flux:select.option value=">">></flux:select.option>
-                            <flux:select.option value="<=">≤</flux:select.option>
-                            <flux:select.option value="<"><</flux:select.option>
-                            <flux:select.option value="=">=</flux:select.option>
-                            <flux:select.option value="!=">≠</flux:select.option>
-                        </flux:select>
-                        <flux:input type="date" wire:model.live="submissionDate" clearable min="0" />
                     </flux:input.group>
                 </flux:field>
             </div>

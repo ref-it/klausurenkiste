@@ -37,12 +37,6 @@ class DocumentsIndex extends Component
     #[Url]
     public string $downloadsRelation = ">=";
 
-    #[Url]
-    public ?string $submissionDate = null;
-
-    #[Url]
-    public string $submissionDateRelation = ">=";
-
     public function mount($id)
     {
         $this->id = $id;
@@ -58,10 +52,6 @@ class DocumentsIndex extends Component
 
         if ($this->downloads) {
             $documentsQuery->where('documents.downloads', $this->downloadsRelation, $this->downloads);
-        }
-
-        if ($this->submissionDate) {
-            $documentsQuery->where('documents.created_at', $this->submissionDateRelation, $this->submissionDate);
         }
 
         if (count($this->documentType) > 0) {
