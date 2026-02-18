@@ -2,6 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 
+$availableLanguages = Config::get('app.available_locales');
+$lang = Request::getPreferredLanguage($availableLanguages);
+if ($lang) Config::set('app.locale', $lang);
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/', function() {
         return redirect()->route('profile');
