@@ -4,7 +4,7 @@ return [
     'checkDocuments' => 'Dokumente überprüfen',
     'created' => 'Erstellt',
     'creditSuggestion' => 'Punkte-Vorschlag',
-    'creditSuggestionInfo1' => 'Gebe hier an, wie viele Punkte du für das Dokument erhalten möchtest.',
+    'creditSuggestionInfo1' => 'Gib hier an, wie viele Punkte du für das Dokument erhalten möchtest.',
     'creditSuggestionInfo2' => 'Der Vorschlag, der automatisch eingetragen wird, wenn du den Dokumenttyp auswählst, kann dir als Orientierungshilfe dienen.',
     'creditSuggestionInfo3' => 'Nach der Einreichung prüft dein Fachschaftsrat, ob dein Wunsch für das Dokument angemessen ist.',
     'current' => 'Aktuell',
