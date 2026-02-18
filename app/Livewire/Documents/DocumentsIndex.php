@@ -81,6 +81,7 @@ class DocumentsIndex extends Component
         $documentsQuery->tap(fn ($query) => $this->sortBy ? $query->orderBy($this->sortBy, $this->sortDirection) : $query)
             ->where('documents.module', $this->id)
             ->where('documents.rejected', false)
+            ->where('documents.hidden', false)
             ->join('document_types', 'document_types.id', '=', 'documents.document_type')
             ->join('files', 'files.document', '=', 'documents.id')
             ->join('semesters', 'semesters.id', '=', 'documents.semester')
@@ -102,6 +103,10 @@ class DocumentsIndex extends Component
 
         $documents = $documentsQuery->paginate(10);
 
+        $documentsTotal = Document::where('documents.module', $this->id)
+            ->where('documents.rejected', false)
+            ->where('documents.hidden', false)->total();
+
         $module = Module::where('modules.id', $this->id)
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
             ->select(
@@ -116,6 +121,7 @@ class DocumentsIndex extends Component
 
         return view('livewire.documents.documents-index', [
             'documents' => $documents,
+            'documentsTotal' => $documentsTotal,
             'module' => $module,
             'doctypes' => $doctypes,
             'semesters' => $semesters,
