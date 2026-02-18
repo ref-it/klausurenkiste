@@ -50,4 +50,5 @@ return [
     'updatedAt' => 'Aktualisiert am',
     'uploadConfirmation' => 'Ich bestätige, dass ich befugt bin, dieses Dokument hochschulöffentlich zugänglich zu machen, und dass es keine personenbezogenen Daten enthält.',
     'viewDocuments' => 'Dokumente ansehen',
+    'selectSemesters' => 'Wähle Semester aus …',
 ];
