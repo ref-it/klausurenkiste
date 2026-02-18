@@ -105,7 +105,7 @@ class DocumentsIndex extends Component
 
         $documentsTotal = Document::where('documents.module', $this->id)
             ->where('documents.rejected', false)
-            ->where('documents.hidden', false)->total();
+            ->where('documents.hidden', false)->count();
 
         $module = Module::where('modules.id', $this->id)
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
