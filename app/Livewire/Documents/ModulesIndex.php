@@ -5,6 +5,7 @@ namespace App\Livewire\Documents;
 use App\Models\Faculty;
 use App\Models\Module;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -15,7 +16,10 @@ class ModulesIndex extends Component
     public $sortBy = 'modules.title';
     public $sortDirection = 'asc';
 
+    #[Url]
     public ?string $moduleTitle = null;
+
+    #[Url]
     public array $faculty = [];
 
     public function render()
