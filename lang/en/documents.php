@@ -41,6 +41,7 @@ return [
     'review' => 'Review',
     'selectDocumentTypes' => 'Select document types …',
     'selectFaculties' => 'Select faculties …',
+    'selectSemesters' => 'Select semesters …',
     'semester' => 'Semester',
     'sendEmailTo' => 'Send an email to :firstname :lastname',
     'sendRating' => 'Send rating',
