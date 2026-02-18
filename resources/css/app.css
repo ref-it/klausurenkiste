@@ -46,8 +46,9 @@ table th {
     @apply font-bold!;
 }
 
-ui-label {
-    @apply font-semibold! mb-2! text-zinc-600 dark:text-zinc-300;
+ui-label,
+ui-legend {
+    @apply text-sm font-semibold! mb-2! text-zinc-600 dark:text-zinc-300;
 }
 
 ui-toast-group {
