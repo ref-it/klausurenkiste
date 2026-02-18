@@ -139,6 +139,7 @@ return [
     // Links
     'imprint_url' => env('IMPRINT_URL', ''),
     'privacy_url' => env('PRIVACY_URL', ''),
+    'accessibility_url' => env('ACCESSIBILITY_URL', ''),
     'source_code_url' => env('SOURCE_CODE_URL', 'https://codeberg.org/schlagma/klausurenkiste'),
     'contributors_url' => env('CONTRIBUTORS_URL', 'https://codeberg.org/schlagma/klausurenkiste/activity/contributors'),
     'translate_url' => env('TRANSLATE_URL', 'https://translate.codeberg.org/projects/klausurenkiste/'),

@@ -50,6 +50,10 @@ Route::get('/privacy', function (){
     return redirect(config('app.privacy_url'));
 })->name('privacy');
 
+Route::get('/accessibility', function (){
+    return redirect(config('app.accessibility_url'));
+})->name('accessibility');
+
 Route::get('/source-code', function (){
     return redirect(config('app.source_code_url'));
 })->name('source-code');
