@@ -16,7 +16,7 @@
                 <flux:input icon="search" label="{{ __('documents.module') }}" wire:model.live="moduleTitle" clearable />
             </div>
             <div>
-                <flux:pillbox wire:model.change="faculty" multiple searchable label="{{ __('documents.faculties') }}" placeholder="{{ __('documents.selectFaculties') }}">
+                <flux:pillbox wire:model.live="faculty" multiple searchable label="{{ __('documents.faculties') }}" placeholder="{{ __('documents.selectFaculties') }}">
                     @foreach($faculties as $faculty)
                         <flux:pillbox.option value="{{ $faculty->id }}">
                             @if(app()->getLocale() === "en")
