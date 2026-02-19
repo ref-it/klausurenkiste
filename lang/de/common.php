@@ -25,4 +25,5 @@ return [
     'privacyPolicy' => 'Datenschutz',
     'sourceCode' => 'Quelltext',
     'translate' => 'Übersetzen',
+    'options' => 'Optionen',
 ];
