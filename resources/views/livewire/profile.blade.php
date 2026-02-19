@@ -4,7 +4,11 @@
         <span>👋</span>
     </flux:heading>
 
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    @can('student', auth()->user())
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    @else
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    @endcan
         <a wire:navigate href="{{ route('documents.my') }}">
             <flux:card class="px-5 pt-3 pb-4 hover:ring-2 hover:ring-(--color-accent-content) transition ease-in-out">
                 <div class="flex">
