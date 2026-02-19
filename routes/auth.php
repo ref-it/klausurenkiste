@@ -30,7 +30,7 @@ Route::get('/auth/callback', function() {
         'firstname' => $oidcUser->user['given_name'],
         'lastname' => $oidcUser->user['family_name'],
         'email' => $oidcUser->email,
-        'groups' => json_encode($oidcUser->user['groups']) ?? json_encode([]),
+        'groups' => json_encode($oidcUser->user['groups'] ?? []),
         'oidc_token' => $oidcUser->token,
         'oidc_refresh_token' => $oidcUser->refreshToken,
         'oidc_id_token' => $oidcUser->accessTokenResponseBody['id_token'],
