@@ -19,6 +19,7 @@ return [
     'licensedUnder' => 'Licensed under',
     'login' => 'Log in',
     'logout' => 'Log out',
+    'options' => 'Options',
     'privacyPolicy' => 'Privacy Policy',
     'reject' => 'Reject',
     'save' => 'Save',
