@@ -15,14 +15,18 @@
             >
                 {{ __('profile.profile') }}
             </flux:sidebar.item>
-            <flux:sidebar.item
-                icon="folder-tree"
-                wire:navigate
-                href="{{ route('modules.index') }}"
-                :current="request()->is('modules*') || ( request()->is('documents*') )"
-            >
-                {{ __('documents.modulesAndDocuments') }}
-            </flux:sidebar.item>
+
+            @can('student', Auth::user())
+                <flux:sidebar.item
+                    icon="folder-tree"
+                    wire:navigate
+                    href="{{ route('modules.index') }}"
+                    :current="request()->is('modules*') || ( request()->is('documents*') )"
+                >
+                    {{ __('documents.modulesAndDocuments') }}
+                </flux:sidebar.item>
+            @endcan
+
             <flux:sidebar.item
                 icon="file-up"
                 wire:navigate
