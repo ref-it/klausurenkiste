@@ -27,7 +27,7 @@
                 </flux:table.cell>
                 <flux:table.cell class="flex justify-end">
                     <flux:dropdown>
-                        <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options')" />
+                        <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
                         <flux:menu>
                             <flux:menu.item
                                 wire:navigate
