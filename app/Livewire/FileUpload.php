@@ -8,6 +8,7 @@ use App\Models\File;
 use App\Models\Module;
 use App\Models\Semester;
 use Flux\Flux;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Validate;
@@ -44,7 +45,12 @@ class FileUpload extends Component
 
     public function render()
     {
-        $doctypes = DocumentType::get();
+        if (App::isLocale('en')) {
+            $doctypes = DocumentType::orderBy('title_en')->get();
+        } else {
+            $doctypes = DocumentType::orderBy('title_de')->get();
+        }
+
         $modules = Module::orderBy('modules.title')
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
             ->select(
