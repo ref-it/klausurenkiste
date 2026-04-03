@@ -1,7 +1,7 @@
 <?php
 return [
-    'admin' => '',
-    'editor' => '',
-    'student' => '',
-    'user' => '',
+    'admin' => 'Beheerder',
+    'editor' => 'Redacteur',
+    'student' => 'Student',
+    'user' => 'Gebruiker',
 ];
