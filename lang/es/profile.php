@@ -3,7 +3,7 @@ return [
     'averageRating' => 'Calificación Media',
     'credits' => 'Creditos',
     'documents' => 'Documentos',
-    'hello' => 'Hello, :firstname!',
+    'hello' => '¡Hola, :firstname!',
     'howDoesItWork' => '¿Cómo funciona?',
     'howDoesItWorkText1' => ':appName es una plataforma para compartir documentos relacionados con tus estudios. Puedes subir documentos de tus estudios y descargar los documentos publicados por otros.',
     'howDoesItWorkText2' => 'Después de una revisión, recibirás puntos por haber enviado un nuevo documento. Puedes canjear estos puntos para descargar otros documentos. El número de puntos puede variar dependiendo del tipo de documento y su calidad.',
