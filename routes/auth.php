@@ -12,7 +12,9 @@ Route::get('/auth/login', function () {
     session()->put('intended_url', url()->previous());
 
     // Redirect to the OIDC provider for authentication
-    return Socialite::driver('oidc')->redirect();
+    return Socialite::driver('oidc')
+        ->scopes(['profile', 'email', 'groups'])
+        ->redirect();
 })->name('login');
 
 Route::get('/auth/callback', function () {
