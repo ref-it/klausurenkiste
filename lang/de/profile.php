@@ -1,4 +1,5 @@
 <?php
+
 return [
     'averageRating' => 'Durchschnittliche Bewertung',
     'credits' => 'Punkte',

@@ -7,7 +7,6 @@ use App\Models\DocumentType;
 use App\Models\File;
 use App\Models\Module;
 use App\Models\Semester;
-use Flux\Flux;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -20,10 +19,10 @@ class FileUpload extends Component
     use WithFileUploads;
 
     #[Validate('required')]
-    public string $title = "";
+    public string $title = '';
 
     #[Validate('required')]
-    public string $description = "";
+    public string $description = '';
 
     #[Validate('required')]
     public $module;
@@ -61,7 +60,7 @@ class FileUpload extends Component
             )
             ->get();
         $semesters = Semester::orderBy('id', 'desc')->get();
-        
+
         return view('livewire.file-upload', [
             'doctypes' => $doctypes,
             'modules' => $modules,
@@ -69,7 +68,8 @@ class FileUpload extends Component
         ]);
     }
 
-    public function updateCredits() {
+    public function updateCredits()
+    {
         if ($this->documentType) {
             $doctype = DocumentType::where('id', $this->documentType)->first();
             $this->credits = (float) $doctype->default_credits;
@@ -91,12 +91,12 @@ class FileUpload extends Component
         $mimetype = $this->file->getMimeType();
 
         $filename = Str::uuid();
-        if ($mimetype === "application/pdf") {
-            $filename = $filename . ".pdf";
-        } elseif ($mimetype === "image/jpeg") {
-            $filename = $filename . ".jpg";
-        } elseif ($mimetype === "image/png") {
-            $filename = $filename . ".png";
+        if ($mimetype === 'application/pdf') {
+            $filename .= '.pdf';
+        } elseif ($mimetype === 'image/jpeg') {
+            $filename .= '.jpg';
+        } elseif ($mimetype === 'image/png') {
+            $filename .= '.png';
         }
         $this->file->storeAs('documents', $filename);
 
@@ -106,7 +106,7 @@ class FileUpload extends Component
             'module' => (int) $this->module,
             'semester' => (int) $this->semester,
             'document_type' => (int) $this->documentType,
-            'credits' => (float) $this->credits,
+            'credits' => $this->credits,
             'user' => Auth::id(),
         ]);
 

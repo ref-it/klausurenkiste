@@ -19,10 +19,10 @@ class DocumentsEdit extends Component
     public $id;
 
     #[Validate('required')]
-    public string $title = "";
+    public string $title = '';
 
     #[Validate('required')]
-    public string $description = "";
+    public string $description = '';
 
     #[Validate('required')]
     public $module;
@@ -42,13 +42,9 @@ class DocumentsEdit extends Component
     {
         $document = Document::where('id', $this->id)->first();
 
-        if (!(
-            $document->user === auth()->user()->id ||
-            in_array(env('GROUP_ADMIN', 'admin'), json_decode(auth()->user()->groups)) ||
-            count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode(auth()->user()->groups))) > 0
-        )) {
-            abort(403);
-        }
+        abort_unless($document->user === auth()->user()->id ||
+        in_array(env('GROUP_ADMIN', 'admin'), json_decode(auth()->user()->groups)) ||
+        count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode(auth()->user()->groups))) > 0, 403);
 
         $this->title = $document->title;
         $this->description = $document->description;
@@ -93,6 +89,6 @@ class DocumentsEdit extends Component
         ]);
 
         Flux::toast(variant: 'success', text: trans('admin.changesSaved'));
-        $this->redirect('/documents/' . $this->id, navigate: true);
+        $this->redirect('/documents/'.$this->id, navigate: true);
     }
 }

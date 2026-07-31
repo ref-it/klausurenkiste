@@ -12,7 +12,9 @@ class DocumentTypesEdit extends Component
     public $id;
 
     public string $titleDE;
+
     public string $titleEN;
+
     public float $defaultCredits;
 
     public function mount($id)

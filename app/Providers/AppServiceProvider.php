@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Auth\KlausurenkisteOidcProvider;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use SocialiteProviders\Manager\SocialiteWasCalled;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,36 +24,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
-            $event->extendSocialite('oidc', \App\Services\Auth\KlausurenkisteOidcProvider::class);
+        Event::listen(function (SocialiteWasCalled $event) {
+            $event->extendSocialite('oidc', KlausurenkisteOidcProvider::class);
         });
 
-        Gate::define('admin', function (User $user) {
-            if (in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups))) {
-                return true;
-            }
-            return false;
-        });
+        Gate::define('admin', fn (User $user) => in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)));
 
-        Gate::define('editor', function (User $user) {
-            if (
-                in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-                count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode($user->groups))) > 0
-            ) {
-                return true;
-            }
-            return false;
-        });
+        Gate::define('editor', fn (User $user) => in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
+        count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode($user->groups))) > 0);
 
-        Gate::define('student', function (User $user) {
-            if (
-                in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-                count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode($user->groups))) > 0 ||
-                count(array_intersect(explode(',', env('GROUP_STUDENT')), json_decode($user->groups))) > 0
-            ) {
-                return true;
-            }
-            return false;
-        });
+        Gate::define('student', fn (User $user) => in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
+        count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode($user->groups))) > 0 ||
+        count(array_intersect(explode(',', env('GROUP_STUDENT')), json_decode($user->groups))) > 0);
     }
 }

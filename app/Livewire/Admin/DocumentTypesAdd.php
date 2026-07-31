@@ -10,11 +10,11 @@ use Livewire\Component;
 class DocumentTypesAdd extends Component
 {
     #[Validate('required')]
-    public string $titleDE = "";
+    public string $titleDE = '';
 
     #[Validate('required')]
-    public string $titleEN = "";
-    
+    public string $titleEN = '';
+
     #[Validate('required')]
     public float $defaultCredits = 1;
 

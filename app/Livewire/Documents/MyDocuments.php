@@ -10,7 +10,7 @@ use Livewire\WithPagination;
 class MyDocuments extends Component
 {
     use WithPagination;
-    
+
     public function render()
     {
         $documents = Document::where('documents.user', Auth::id())

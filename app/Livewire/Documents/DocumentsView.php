@@ -47,12 +47,10 @@ class DocumentsView extends Component
             ->withCount('ratings')
             ->first();
 
-        if (!$document || (!$document->approved && $document->user !== auth()->user()->id)) {
-            abort(404);
-        }
+        abort_if(! $document || (! $document->approved && $document->user !== auth()->user()->id), 404);
 
         $document->description = strip_tags($document->description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        
+
         $unlocked = false;
         $unlockedCount = UnlockedDocument::where('document', $this->id)->where('user', auth()->user()->id)->count();
         if ($unlockedCount > 0) {
@@ -111,8 +109,9 @@ class DocumentsView extends Component
             ->first();
 
         if ($unlockedCount > 0 || auth()->user()->id === $document->user || auth()->user()->can('editor')) {
-            $filename = str_replace(' ', '-', mb_strtolower($document->module . '_' . $document->title));
-            return Storage::download('documents/' . $document->filename, $filename);
+            $filename = str_replace(' ', '-', mb_strtolower($document->module.'_'.$document->title));
+
+            return Storage::download('documents/'.$document->filename, $filename);
         } else {
             // TODO Toast Error
         }

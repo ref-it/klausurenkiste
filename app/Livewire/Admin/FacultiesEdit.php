@@ -12,8 +12,9 @@ class FacultiesEdit extends Component
     #[Locked]
     public $id;
 
-    public string $titleDE = "";
-    public string $titleEN = "";
+    public string $titleDE = '';
+
+    public string $titleEN = '';
 
     public function mount($id)
     {

@@ -10,7 +10,8 @@ use Livewire\Component;
 
 class ModulesAdd extends Component
 {
-    public string $title = "";
+    public string $title = '';
+
     public $faculty;
 
     protected function rules()
@@ -18,7 +19,7 @@ class ModulesAdd extends Component
         return [
             'title' => [
                 'required',
-                Rule::unique('modules'), 
+                Rule::unique('modules'),
             ],
             'faculty' => 'required',
         ];
@@ -27,6 +28,7 @@ class ModulesAdd extends Component
     public function render()
     {
         $faculties = Faculty::get();
+
         return view('livewire.admin.modules-add', [
             'faculties' => $faculties,
         ]);
@@ -35,13 +37,13 @@ class ModulesAdd extends Component
     public function save()
     {
         $this->validate();
-        
+
         Module::create([
             'title' => $this->title,
             'faculty' => $this->faculty,
         ]);
 
         Flux::toast(variant: 'success', text: trans('admin.moduleAdded'));
-        $this->redirect('/admin/modules', navigate: true); 
+        $this->redirect('/admin/modules', navigate: true);
     }
 }

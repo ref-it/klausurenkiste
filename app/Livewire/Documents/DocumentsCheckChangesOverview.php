@@ -18,19 +18,19 @@ class DocumentsCheckChangesOverview extends Component
 
     #[Url]
     public array $documentType = [];
-    
+
     #[Url]
     public ?string $submissionDate = null;
 
     #[Url]
-    public string $submissionDateRelation = ">=";
+    public string $submissionDateRelation = '>=';
 
     public function render()
     {
         $documentsQuery = EditedDocument::query();
 
         if ($this->documentTitle) {
-            $documentsQuery->where('documents.title', 'like', '%' . $this->documentTitle . '%');
+            $documentsQuery->where('documents.title', 'like', '%'.$this->documentTitle.'%');
         }
 
         if ($this->submissionDate) {
@@ -48,7 +48,7 @@ class DocumentsCheckChangesOverview extends Component
                 }
             });
         }
-        
+
         $documentsQuery->join('modules', 'modules.id', '=', 'edited_documents.module')
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
             ->join('documents', 'documents.id', '=', 'edited_documents.document')
@@ -67,7 +67,7 @@ class DocumentsCheckChangesOverview extends Component
 
         $newDocumentsCount = Document::where('approved', false)->where('documents.rejected', false)->count();
         $rejectedDocumentsCount = Document::where('documents.rejected', true)->count();
-            
+
         $doctypes = DocumentType::orderBy('title_de')->get();
 
         return view('livewire.documents.documents-check-changes-overview', [

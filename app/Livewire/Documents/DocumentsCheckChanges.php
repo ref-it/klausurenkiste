@@ -55,8 +55,5 @@ class DocumentsCheckChanges extends Component
         EditedDocument::where('document', $this->id)->delete();
     }
 
-    public function reject()
-    {
-
-    }
+    public function reject() {}
 }

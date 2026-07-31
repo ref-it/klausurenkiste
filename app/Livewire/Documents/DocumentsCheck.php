@@ -20,10 +20,15 @@ class DocumentsCheck extends Component
     public $submittingUser;
 
     public string $title;
+
     public string $description;
+
     public int $module;
+
     public int $documentType;
+
     public float $credits;
+
     public bool $approved = false;
 
     public function mount($id)
@@ -35,9 +40,7 @@ class DocumentsCheck extends Component
     {
         $document = Document::where('id', $this->id)->first();
 
-        if (!$document) {
-            abort(404);
-        }
+        abort_unless($document, 404);
 
         $this->title = $document->title;
         $this->description = $document->description;
@@ -80,10 +83,10 @@ class DocumentsCheck extends Component
                 'modules.title as module'
             )
             ->first();
-            
-        $filename = str_replace(' ', '-', mb_strtolower($document->module . '_' . $document->title));
 
-        return Storage::download('documents/' . $document->filename, $filename);
+        $filename = str_replace(' ', '-', mb_strtolower($document->module.'_'.$document->title));
+
+        return Storage::download('documents/'.$document->filename, $filename);
     }
 
     public function approve()

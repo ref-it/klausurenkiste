@@ -14,6 +14,7 @@ class ModulesEdit extends Component
     public $id;
 
     public string $title;
+
     public $faculty;
 
     public function mount($id)

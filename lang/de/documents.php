@@ -1,4 +1,5 @@
 <?php
+
 return [
     'editedDocuments' => 'Bearbeitete Dokumente',
     'checkDocuments' => 'Dokumente überprüfen',

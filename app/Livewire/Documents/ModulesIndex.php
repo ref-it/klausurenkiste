@@ -14,6 +14,7 @@ class ModulesIndex extends Component
     use WithPagination;
 
     public $sortBy = 'modules.title';
+
     public $sortDirection = 'asc';
 
     #[Url]
@@ -27,7 +28,7 @@ class ModulesIndex extends Component
         $modulesQuery = Module::query();
 
         if ($this->moduleTitle) {
-            $modulesQuery->where('modules.title', 'like', '%' . $this->moduleTitle . '%');
+            $modulesQuery->where('modules.title', 'like', '%'.$this->moduleTitle.'%');
         }
 
         if (count($this->faculty) > 0) {
@@ -66,7 +67,7 @@ class ModulesIndex extends Component
     {
         $this->resetPage();
     }
-    
+
     public function sort($column)
     {
         if ($this->sortBy === $column) {

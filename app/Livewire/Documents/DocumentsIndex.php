@@ -20,6 +20,7 @@ class DocumentsIndex extends Component
     public $id;
 
     public $sortBy = 'documents.created_at';
+
     public $sortDirection = 'desc';
 
     #[Url]
@@ -35,7 +36,7 @@ class DocumentsIndex extends Component
     public ?int $downloads = null;
 
     #[Url]
-    public string $downloadsRelation = ">=";
+    public string $downloadsRelation = '>=';
 
     public function mount($id)
     {
@@ -47,7 +48,7 @@ class DocumentsIndex extends Component
         $documentsQuery = Document::query();
 
         if ($this->documentTitle) {
-            $documentsQuery->where('documents.title', 'like', '%' . $this->documentTitle . '%');
+            $documentsQuery->where('documents.title', 'like', '%'.$this->documentTitle.'%');
         }
 
         if ($this->downloads) {

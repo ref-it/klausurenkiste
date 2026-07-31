@@ -8,23 +8,23 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 
 Route::get('/auth/login', function () {
-    # Store the requested URL in the session
+    // Store the requested URL in the session
     session()->put('intended_url', url()->previous());
 
-    # Redirect to the OIDC provider for authentication
+    // Redirect to the OIDC provider for authentication
     return Socialite::driver('oidc')->redirect();
 })->name('login');
 
 Route::get('/auth/callback', function () {
-    # Retrieve the requested URL from the session
+    // Retrieve the requested URL from the session
     $intendedUrl = session('intended_url');
 
-    # Get user information from the OIDC provider
+    // Get user information from the OIDC provider
     $oidcUser = Socialite::driver('oidc')->user();
 
-    # The OIDC `sub` claim is the durable, unique identifier for a user.
-    # Fall back to matching existing users by their old `username` key once,
-    # so accounts created before this field existed keep their history.
+    // The OIDC `sub` claim is the durable, unique identifier for a user.
+    // Fall back to matching existing users by their old `username` key once,
+    // so accounts created before this field existed keep their history.
     $user = User::where('oidc_sub', $oidcUser->user['sub'])->first()
         ?? User::whereNull('oidc_sub')->where('username', $oidcUser->user['preferred_username'])->first();
 
@@ -48,12 +48,12 @@ Route::get('/auth/callback', function () {
         $user = User::create($attributes);
     }
 
-    # Log the user in
+    // Log the user in
     Auth::login($user);
     session()->regenerate();
 
-    # Remember which OIDC session (sid) authenticated this browser session,
-    # so a later back-channel logout_token can invalidate exactly this one.
+    // Remember which OIDC session (sid) authenticated this browser session,
+    // so a later back-channel logout_token can invalidate exactly this one.
     OidcSession::create([
         'user_id' => $user->id,
         'sub' => $oidcUser->user['sub'],
@@ -61,7 +61,7 @@ Route::get('/auth/callback', function () {
         'session_id' => session()->getId(),
     ]);
 
-    # Redirect to the requested URL
+    // Redirect to the requested URL
     return redirect()->intended($intendedUrl);
 })->name('callback');
 
@@ -71,12 +71,12 @@ Route::get('/auth/logout', function () {
 
     OidcSession::where('session_id', session()->getId())->delete();
 
-    # Log the user out of the application
+    // Log the user out of the application
     Auth::logout();
     session()->invalidate();
     session()->regenerateToken();
 
-    # Tell the OIDC provider to log out the user and redirect back
+    // Tell the OIDC provider to log out the user and redirect back
     $endSessionEndpoint = Socialite::driver('oidc')->getEndSessionEndpoint();
 
     if (! $endSessionEndpoint || ! $idToken) {
@@ -90,6 +90,6 @@ Route::get('/auth/logout', function () {
     ]));
 })->name('logout');
 
-# Server-to-server OIDC Back-Channel Logout 1.0
+// Server-to-server OIDC Back-Channel Logout 1.0
 Route::post('/auth/backchannel-logout', BackchannelLogoutController::class)
     ->name('backchannel-logout');

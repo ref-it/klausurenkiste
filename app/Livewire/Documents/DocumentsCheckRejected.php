@@ -12,25 +12,25 @@ use Livewire\WithPagination;
 class DocumentsCheckRejected extends Component
 {
     use WithPagination;
-    
+
     #[Url]
     public ?string $documentTitle = null;
 
     #[Url]
     public array $documentType = [];
-    
+
     #[Url]
     public ?string $submissionDate = null;
 
     #[Url]
-    public string $submissionDateRelation = ">=";
+    public string $submissionDateRelation = '>=';
 
     public function render()
     {
         $documentsQuery = Document::query();
 
         if ($this->documentTitle) {
-            $documentsQuery->where('documents.title', 'like', '%' . $this->documentTitle . '%');
+            $documentsQuery->where('documents.title', 'like', '%'.$this->documentTitle.'%');
         }
 
         if ($this->submissionDate) {
@@ -48,8 +48,8 @@ class DocumentsCheckRejected extends Component
                 }
             });
         }
-        
-        $documentsQuery->orderBy('documents.created_at')
+
+        $documentsQuery->oldest('documents.created_at')
             ->where('documents.rejected', true)
             ->join('modules', 'modules.id', '=', 'documents.module')
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
@@ -69,7 +69,7 @@ class DocumentsCheckRejected extends Component
         $editedDocumentsCount = EditedDocument::count();
 
         $doctypes = DocumentType::orderBy('title_de')->get();
-            
+
         return view('livewire.documents.documents-check-rejected', [
             'documents' => $documents,
             'newDocumentsCount' => $newDocumentsCount,

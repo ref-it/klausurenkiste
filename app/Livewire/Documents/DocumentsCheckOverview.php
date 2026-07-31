@@ -19,19 +19,19 @@ class DocumentsCheckOverview extends Component
 
     #[Url]
     public array $documentType = [];
-    
+
     #[Url]
     public ?string $submissionDate = null;
 
     #[Url]
-    public string $submissionDateRelation = ">=";
+    public string $submissionDateRelation = '>=';
 
     public function render()
     {
         $documentsQuery = Document::query();
 
         if ($this->documentTitle) {
-            $documentsQuery->where('documents.title', 'like', '%' . $this->documentTitle . '%');
+            $documentsQuery->where('documents.title', 'like', '%'.$this->documentTitle.'%');
         }
 
         if ($this->submissionDate) {
@@ -49,8 +49,8 @@ class DocumentsCheckOverview extends Component
                 }
             });
         }
-        
-        $documentsQuery->orderBy('documents.created_at')
+
+        $documentsQuery->oldest('documents.created_at')
             ->where('documents.approved', false)
             ->where('documents.rejected', false)
             ->join('modules', 'modules.id', '=', 'documents.module')
@@ -72,7 +72,7 @@ class DocumentsCheckOverview extends Component
         $rejectedDocumentsCount = Document::where('documents.rejected', true)->count();
 
         $doctypes = DocumentType::orderBy('title_de')->get();
-            
+
         return view('livewire.documents.documents-check-overview', [
             'documents' => $documents,
             'newDocumentsCount' => $newDocumentsCount,

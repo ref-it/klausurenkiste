@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin;
 
 use App\Models\User;
-use Flux\Flux;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -15,6 +14,7 @@ class Users extends Component
     public function render()
     {
         $users = User::orderBy('lastname')->paginate(10);
+
         return view('livewire.admin.users', [
             'users' => $users,
         ]);
@@ -24,7 +24,7 @@ class Users extends Component
     {
         $uuid = Str::uuid();
         User::where('id', $id)->update([
-            'name' => 'Deleted User ' . $uuid,
+            'name' => 'Deleted User '.$uuid,
             'email' => '',
             'groups' => '[]',
             'username' => '',

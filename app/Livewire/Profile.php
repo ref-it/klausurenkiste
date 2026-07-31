@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Models\Document;
-use App\Models\Rating;
 use App\Models\UnlockedDocument;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +45,8 @@ class Profile extends Component
         ]);
     }
 
-    public function setVisibility() {
+    public function setVisibility()
+    {
         User::where('id', Auth::id())->update([
             'visibility_public' => $this->visibility,
         ]);

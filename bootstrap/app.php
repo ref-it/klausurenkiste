@@ -11,8 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        # The OIDC provider POSTs a logout_token here server-to-server, so it
-        # cannot carry a CSRF token.
+        // The OIDC provider POSTs a logout_token here server-to-server, so it
+        // cannot carry a CSRF token.
         $middleware->validateCsrfTokens(except: [
             'auth/backchannel-logout',
         ]);

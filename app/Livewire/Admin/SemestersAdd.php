@@ -10,10 +10,10 @@ use Livewire\Component;
 class SemestersAdd extends Component
 {
     #[Validate('required')]
-    public string $titleDE = "";
+    public string $titleDE = '';
 
     #[Validate('required')]
-    public string $titleEN = "";
+    public string $titleEN = '';
 
     public function render()
     {
@@ -23,7 +23,7 @@ class SemestersAdd extends Component
     public function save()
     {
         $this->validate();
-        
+
         Semester::create([
             'title_de' => $this->titleDE,
             'title_en' => $this->titleEN,

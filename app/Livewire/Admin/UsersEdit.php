@@ -13,9 +13,13 @@ class UsersEdit extends Component
     public $id;
 
     public string $firstname;
+
     public string $lastname;
+
     public string $username;
+
     public string $credits;
+
     public bool $visibilityPublic;
 
     public function mount($id)

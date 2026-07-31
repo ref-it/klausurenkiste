@@ -1,4 +1,5 @@
 <?php
+
 return [
     '403_title' => 'Zugriff verboten',
     '403_text' => 'Du hast nicht die nötigen Berechtigungen, um auf diese Seite zuzugreifen.',

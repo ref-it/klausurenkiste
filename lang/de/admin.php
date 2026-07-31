@@ -1,4 +1,5 @@
 <?php
+
 return [
     'addDocumentType' => 'Dokumenttyp hinzufügen',
     'addFaculty' => 'Fakultät hinzufügen',

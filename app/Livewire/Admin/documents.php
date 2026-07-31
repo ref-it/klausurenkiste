@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'editedDocuments' => 'Edited Documents',
     'checkDocuments' => 'Review Documents',

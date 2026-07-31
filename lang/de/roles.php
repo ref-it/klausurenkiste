@@ -1,4 +1,5 @@
 <?php
+
 return [
     'admin' => 'Administrator:in',
     'editor' => 'Redakteur:in',

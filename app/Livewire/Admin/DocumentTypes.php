@@ -13,6 +13,7 @@ class DocumentTypes extends Component
     public function render()
     {
         $doctypes = DocumentType::paginate(10);
+
         return view('livewire.admin.document-types', [
             'doctypes' => $doctypes,
         ]);

@@ -14,9 +14,7 @@ class KlausurenkisteOidcProvider extends OidcProvider
             return $this->user;
         }
 
-        if ($this->hasInvalidState()) {
-            throw new InvalidStateException('Callback: invalid state.', 401);
-        }
+        throw_if($this->hasInvalidState(), InvalidStateException::class, 'Callback: invalid state.', 401);
 
         $tokenResponse = $this->getAccessTokenResponse($this->request->input('code'));
 
@@ -24,9 +22,7 @@ class KlausurenkisteOidcProvider extends OidcProvider
 
         if ($this->hasEmptyEmail($payload)) {
             $payload = $this->getUserByToken($tokenResponse['access_token']);
-            if (empty($payload['email'] ?? null)) {
-                throw new EmptyEmailException('JWT: User has no email.', 401);
-            }
+            throw_if(empty($payload['email'] ?? null), EmptyEmailException::class, 'JWT: User has no email.', 401);
         }
 
         $this->user = $this->mapUserToObject((array) $payload);

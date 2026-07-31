@@ -71,35 +71,23 @@ class BackchannelLogoutController
 
         $claims = JWT::decode($logoutToken, JWK::parseKeySet($jwks));
 
-        if (($claims->iss ?? null) !== ($config['issuer'] ?? null)) {
-            throw new RuntimeException('logout_token has an unexpected issuer.');
-        }
+        throw_if(($claims->iss ?? null) !== ($config['issuer'] ?? null), RuntimeException::class, 'logout_token has an unexpected issuer.');
 
         $audience = (array) ($claims->aud ?? []);
-        if (! in_array(config('services.oidc.client_id'), $audience, true)) {
-            throw new RuntimeException('logout_token has an unexpected audience.');
-        }
+        throw_unless(in_array(config('services.oidc.client_id'), $audience, true), RuntimeException::class, 'logout_token has an unexpected audience.');
 
-        if (isset($claims->nonce)) {
-            throw new RuntimeException('logout_token must not contain a nonce claim.');
-        }
+        throw_if(isset($claims->nonce), RuntimeException::class, 'logout_token must not contain a nonce claim.');
 
         $events = (array) ($claims->events ?? []);
-        if (! array_key_exists('http://schemas.openid.net/event/backchannel-logout', $events)) {
-            throw new RuntimeException('logout_token is missing the backchannel-logout event.');
-        }
+        throw_unless(array_key_exists('http://schemas.openid.net/event/backchannel-logout', $events), RuntimeException::class, 'logout_token is missing the backchannel-logout event.');
 
-        if (empty($claims->sub ?? null) && empty($claims->sid ?? null)) {
-            throw new RuntimeException('logout_token must contain a sub and/or sid claim.');
-        }
+        throw_if(empty($claims->sub ?? null) && empty($claims->sid ?? null), RuntimeException::class, 'logout_token must contain a sub and/or sid claim.');
 
         $jti = $claims->jti ?? null;
         if ($jti) {
             $cacheKey = 'oidc_backchannel_logout_jti_'.$jti;
 
-            if (Cache::has($cacheKey)) {
-                throw new RuntimeException('logout_token has already been used (replay).');
-            }
+            throw_if(Cache::has($cacheKey), RuntimeException::class, 'logout_token has already been used (replay).');
 
             Cache::put($cacheKey, true, now()->addMinutes(10));
         }
