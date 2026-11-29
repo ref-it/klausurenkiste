@@ -115,4 +115,20 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | OIDC Groups
+    |--------------------------------------------------------------------------
+    |
+    | Comma-separated OIDC groups that grant the admin, editor and student
+    | roles. Each role implies the ones below it (admin > editor > student).
+    |
+    */
+
+    'groups' => [
+        'admin' => env('GROUP_ADMIN', 'admin'),
+        'editor' => env('GROUP_EDITOR', ''),
+        'student' => env('GROUP_STUDENT', ''),
+    ],
+
 ];

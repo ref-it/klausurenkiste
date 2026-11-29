@@ -3,15 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Models\OidcSession;
-use Firebase\JWT\JWK;
-use Firebase\JWT\JWT;
+use App\Services\Auth\Oidc;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use RuntimeException;
-use Throwable;
+use InvalidArgumentException;
 
 /**
  * OIDC Back-Channel Logout 1.0 endpoint. The OP POSTs a logout_token here
@@ -26,20 +22,21 @@ class BackchannelLogoutController
     {
         $logoutToken = $request->input('logout_token');
 
-        if (! $logoutToken) {
+        if (! is_string($logoutToken) || $logoutToken === '') {
             return response('logout_token is missing', 400);
         }
 
         try {
-            $claims = $this->validateLogoutToken($logoutToken);
-        } catch (Throwable $e) {
+            // Verifies signature, iss, aud, iat/exp, events, sub/sid, no nonce and jti replay
+            $claims = Oidc::driver()->verifyLogoutToken($logoutToken);
+        } catch (InvalidArgumentException $e) {
             report($e);
 
             return response('invalid logout_token', 400);
         }
 
-        $sub = $claims->sub ?? null;
-        $sid = $claims->sid ?? null;
+        $sub = $claims['sub'] ?? null;
+        $sid = $claims['sid'] ?? null;
 
         $query = OidcSession::query();
 
@@ -59,65 +56,5 @@ class BackchannelLogoutController
         }
 
         return response('', 200);
-    }
-
-    /**
-     * @throws RuntimeException on any spec violation or signature failure
-     */
-    protected function validateLogoutToken(string $logoutToken): object
-    {
-        $config = $this->discover();
-        $jwks = $this->jwks($config['jwks_uri']);
-
-        $claims = JWT::decode($logoutToken, JWK::parseKeySet($jwks));
-
-        throw_if(($claims->iss ?? null) !== ($config['issuer'] ?? null), RuntimeException::class, 'logout_token has an unexpected issuer.');
-
-        $audience = (array) ($claims->aud ?? []);
-        throw_unless(in_array(config('services.oidc.client_id'), $audience, true), RuntimeException::class, 'logout_token has an unexpected audience.');
-
-        throw_if(isset($claims->nonce), RuntimeException::class, 'logout_token must not contain a nonce claim.');
-
-        $events = (array) ($claims->events ?? []);
-        throw_unless(array_key_exists('http://schemas.openid.net/event/backchannel-logout', $events), RuntimeException::class, 'logout_token is missing the backchannel-logout event.');
-
-        throw_if(empty($claims->sub ?? null) && empty($claims->sid ?? null), RuntimeException::class, 'logout_token must contain a sub and/or sid claim.');
-
-        $jti = $claims->jti ?? null;
-        if ($jti) {
-            $cacheKey = 'oidc_backchannel_logout_jti_'.$jti;
-
-            throw_if(Cache::has($cacheKey), RuntimeException::class, 'logout_token has already been used (replay).');
-
-            Cache::put($cacheKey, true, now()->addMinutes(10));
-        }
-
-        return $claims;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function discover(): array
-    {
-        return Cache::remember(
-            'oidc_discovery_'.md5(config('services.oidc.base_url')),
-            3600,
-            fn () => Http::get(rtrim(config('services.oidc.base_url'), '/').'/.well-known/openid-configuration')
-                ->throw()
-                ->json()
-        );
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function jwks(string $jwksUri): array
-    {
-        return Cache::remember(
-            'oidc_jwks_'.md5($jwksUri),
-            3600,
-            fn () => Http::get($jwksUri)->throw()->json()
-        );
     }
 }

@@ -3,7 +3,7 @@
 use App\Http\Controllers\Auth\BackchannelLogoutController;
 use App\Models\OidcSession;
 use App\Models\User;
-use App\Services\Auth\KlausurenkisteOidcProvider;
+use App\Services\Auth\Oidc;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -12,9 +12,7 @@ Route::get('/auth/login', function () {
     session()->put('intended_url', url()->previous());
 
     // Redirect to the OIDC provider for authentication
-    return KlausurenkisteOidcProvider::resolve()
-        ->scopes(['profile', 'email', 'groups'])
-        ->redirect();
+    return Oidc::driver()->redirect();
 })->name('login');
 
 Route::get('/auth/callback', function () {
@@ -22,7 +20,7 @@ Route::get('/auth/callback', function () {
     $intendedUrl = session('intended_url');
 
     // Get user information from the OIDC provider
-    $oidcUser = KlausurenkisteOidcProvider::resolve()->user();
+    $oidcUser = Oidc::driver()->user();
 
     // The OIDC `sub` claim is the durable, unique identifier for a user.
     // Fall back to matching existing users by their old `username` key once,
@@ -78,18 +76,17 @@ Route::get('/auth/logout', function () {
     session()->invalidate();
     session()->regenerateToken();
 
-    // Tell the OIDC provider to log out the user and redirect back
-    $endSessionEndpoint = KlausurenkisteOidcProvider::resolve()->getEndSessionEndpoint();
-
-    if (! $endSessionEndpoint || ! $idToken) {
+    if (! $idToken) {
         return redirect($previousUrl);
     }
 
-    return redirect($endSessionEndpoint.'?'.http_build_query([
-        'id_token_hint' => $idToken,
-        'post_logout_redirect_uri' => $previousUrl,
-        'client_id' => config('services.oidc.client_id'),
-    ]));
+    // Tell the OIDC provider to log out the user and redirect back
+    try {
+        return Oidc::driver()->logout($idToken, $previousUrl);
+    } catch (InvalidArgumentException) {
+        // The provider does not advertise an end_session_endpoint
+        return redirect($previousUrl);
+    }
 })->name('logout');
 
 // Server-to-server OIDC Back-Channel Logout 1.0
