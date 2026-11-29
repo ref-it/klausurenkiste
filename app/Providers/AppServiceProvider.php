@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
 use App\Models\User;
@@ -21,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return list<string>
      */
-    private static function groupsFor(string $role): array
+    private function groupsFor(string $role): array
     {
         $groups = config('auth.groups.'.$role);
 
@@ -33,17 +35,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('admin', fn (User $user): bool => $user->inAnyGroup(self::groupsFor('admin')));
+        Gate::define('admin', fn (User $user): bool => $user->inAnyGroup($this->groupsFor('admin')));
 
         Gate::define('editor', fn (User $user): bool => $user->inAnyGroup([
-            ...self::groupsFor('admin'),
-            ...self::groupsFor('editor'),
+            ...$this->groupsFor('admin'),
+            ...$this->groupsFor('editor'),
         ]));
 
         Gate::define('student', fn (User $user): bool => $user->inAnyGroup([
-            ...self::groupsFor('admin'),
-            ...self::groupsFor('editor'),
-            ...self::groupsFor('student'),
+            ...$this->groupsFor('admin'),
+            ...$this->groupsFor('editor'),
+            ...$this->groupsFor('student'),
         ]));
     }
 }

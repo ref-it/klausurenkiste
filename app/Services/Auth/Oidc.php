@@ -17,9 +17,7 @@ class Oidc
     {
         $provider = Socialite::driver('openidconnect');
 
-        if (! $provider instanceof Provider) {
-            throw new LogicException('Socialite driver "openidconnect" must be an instance of '.Provider::class);
-        }
+        throw_unless($provider instanceof Provider, LogicException::class, 'Socialite driver "openidconnect" must be an instance of '.Provider::class);
 
         return $provider;
     }
