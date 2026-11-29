@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Document;
 use App\Models\UnlockedDocument;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -12,9 +13,9 @@ class Profile extends Component
 {
     public bool $visibility = false;
 
-    public function render()
+    public function render(): View
     {
-        $user = User::where('username', auth()->user()->username)->first();
+        $user = User::findOrFail(Auth::id());
         $this->visibility = $user->visibility_public;
 
         $documents = Document::where('user', $user->id)->withAvg('ratings', 'rating')->withCount('ratings')->get();
@@ -45,7 +46,7 @@ class Profile extends Component
         ]);
     }
 
-    public function setVisibility()
+    public function setVisibility(): void
     {
         User::where('id', Auth::id())->update([
             'visibility_public' => $this->visibility,

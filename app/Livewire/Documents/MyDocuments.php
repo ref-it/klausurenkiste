@@ -3,6 +3,7 @@
 namespace App\Livewire\Documents;
 
 use App\Models\Document;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,7 +12,7 @@ class MyDocuments extends Component
 {
     use WithPagination;
 
-    public function render()
+    public function render(): View
     {
         $documents = Document::where('documents.user', Auth::id())
             ->join('modules', 'modules.id', '=', 'documents.module')

@@ -71,4 +71,26 @@ class User extends Authenticatable
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
+
+    /**
+     * The OIDC groups of this user.
+     *
+     * @return list<string>
+     */
+    public function groupList(): array
+    {
+        $groups = json_decode($this->groups ?? '[]', true);
+
+        return is_array($groups) ? array_values(array_filter($groups, is_string(...))) : [];
+    }
+
+    /**
+     * Whether the user is member of at least one of the given groups.
+     *
+     * @param  array<string>  $groups
+     */
+    public function inAnyGroup(array $groups): bool
+    {
+        return array_intersect($groups, $this->groupList()) !== [];
+    }
 }

@@ -6,6 +6,7 @@ use App\Models\Document;
 use App\Models\DocumentType;
 use App\Models\Module;
 use App\Models\Semester;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -17,18 +18,20 @@ class DocumentsIndex extends Component
     use WithPagination;
 
     #[Locked]
-    public $id;
+    public int $id;
 
-    public $sortBy = 'documents.created_at';
+    public string $sortBy = 'documents.created_at';
 
-    public $sortDirection = 'desc';
+    public string $sortDirection = 'desc';
 
     #[Url]
-    public $documentTitle;
+    public ?string $documentTitle = null;
 
+    /** @var array<int, string> */
     #[Url]
     public array $documentType = [];
 
+    /** @var array<int, string> */
     #[Url]
     public array $semester = [];
 
@@ -38,12 +41,12 @@ class DocumentsIndex extends Component
     #[Url]
     public string $downloadsRelation = '>=';
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
         $documentsQuery = Document::query();
 
@@ -129,12 +132,12 @@ class DocumentsIndex extends Component
         ]);
     }
 
-    public function updating()
+    public function updating(): void
     {
         $this->resetPage();
     }
 
-    public function sort($column)
+    public function sort(string $column): void
     {
         if ($this->sortBy === $column) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';

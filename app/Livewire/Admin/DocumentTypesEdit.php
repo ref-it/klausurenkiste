@@ -4,12 +4,14 @@ namespace App\Livewire\Admin;
 
 use App\Models\DocumentType;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class DocumentTypesEdit extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
     public string $titleDE;
 
@@ -17,14 +19,14 @@ class DocumentTypesEdit extends Component
 
     public float $defaultCredits;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
-        $doctype = DocumentType::where('id', $this->id)->first();
+        $doctype = DocumentType::findOrFail($this->id);
         $this->titleDE = $doctype->title_de;
         $this->titleEN = $doctype->title_en;
         $this->defaultCredits = $doctype->default_credits;
@@ -32,7 +34,7 @@ class DocumentTypesEdit extends Component
         return view('livewire.admin.document-types-edit');
     }
 
-    public function save()
+    public function save(): void
     {
         DocumentType::where('id', $this->id)->update([
             'title_de' => $this->titleDE,

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Semester;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -15,12 +16,12 @@ class SemestersAdd extends Component
     #[Validate('required')]
     public string $titleEN = '';
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.admin.semesters-add');
     }
 
-    public function save()
+    public function save(): void
     {
         $this->validate();
 

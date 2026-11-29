@@ -5,6 +5,7 @@ namespace App\Livewire\Documents;
 use App\Models\Document;
 use App\Models\DocumentType;
 use App\Models\EditedDocument;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -17,6 +18,7 @@ class DocumentsCheckOverview extends Component
     #[Url]
     public ?string $documentTitle = null;
 
+    /** @var array<int, string> */
     #[Url]
     public array $documentType = [];
 
@@ -26,7 +28,7 @@ class DocumentsCheckOverview extends Component
     #[Url]
     public string $submissionDateRelation = '>=';
 
-    public function render()
+    public function render(): View
     {
         $documentsQuery = Document::query();
 

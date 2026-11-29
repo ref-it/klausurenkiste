@@ -4,18 +4,19 @@ namespace App\Livewire\Documents;
 
 use App\Models\Document;
 use App\Models\EditedDocument;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class DocumentsCheckChanges extends Component
 {
-    public $id;
+    public int $id;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
         $oldDocument = Document::where('documents.id', $this->id)
             ->join('modules', 'modules.id', '=', 'documents.module')
@@ -50,10 +51,10 @@ class DocumentsCheckChanges extends Component
         ]);
     }
 
-    public function approve()
+    public function approve(): void
     {
         EditedDocument::where('document', $this->id)->delete();
     }
 
-    public function reject() {}
+    public function reject(): void {}
 }

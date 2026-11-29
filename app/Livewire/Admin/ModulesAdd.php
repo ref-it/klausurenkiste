@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\Faculty;
 use App\Models\Module;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -12,9 +13,12 @@ class ModulesAdd extends Component
 {
     public string $title = '';
 
-    public $faculty;
+    public int|string|null $faculty = null;
 
-    protected function rules()
+    /**
+     * @return array<string, mixed>
+     */
+    protected function rules(): array
     {
         return [
             'title' => [
@@ -25,7 +29,7 @@ class ModulesAdd extends Component
         ];
     }
 
-    public function render()
+    public function render(): View
     {
         $faculties = Faculty::get();
 
@@ -34,7 +38,7 @@ class ModulesAdd extends Component
         ]);
     }
 
-    public function save()
+    public function save(): void
     {
         $this->validate();
 

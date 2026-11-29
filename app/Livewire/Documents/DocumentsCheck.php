@@ -7,17 +7,19 @@ use App\Models\DocumentType;
 use App\Models\Module;
 use App\Models\User;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentsCheck extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
     #[Locked]
-    public $submittingUser;
+    public ?int $submittingUser = null;
 
     public string $title;
 
@@ -31,16 +33,14 @@ class DocumentsCheck extends Component
 
     public bool $approved = false;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
-        $document = Document::where('id', $this->id)->first();
-
-        abort_unless($document, 404);
+        $document = Document::findOrFail($this->id);
 
         $this->title = $document->title;
         $this->description = $document->description;
@@ -65,14 +65,13 @@ class DocumentsCheck extends Component
         return view('livewire.documents.documents-check', [
             'doctypes' => $doctypes,
             'modules' => $modules,
-            'mimetype' => $document->mimetype,
             'user' => $user,
             'created_at' => $document->created_at,
             'updated_at' => $document->updated_at,
         ]);
     }
 
-    public function downloadDocument()
+    public function downloadDocument(): StreamedResponse
     {
         $document = Document::where('documents.id', $this->id)
             ->join('modules', 'modules.id', '=', 'documents.module')
@@ -82,14 +81,14 @@ class DocumentsCheck extends Component
                 'files.filename',
                 'modules.title as module'
             )
-            ->first();
+            ->firstOrFail();
 
         $filename = str_replace(' ', '-', mb_strtolower($document->module.'_'.$document->title));
 
         return Storage::download('documents/'.$document->filename, $filename);
     }
 
-    public function approve()
+    public function approve(): void
     {
         Document::where('id', $this->id)->update([
             'module' => $this->module,
@@ -98,7 +97,7 @@ class DocumentsCheck extends Component
             'approved' => true,
         ]);
 
-        $user = User::where('id', $this->submittingUser)->first();
+        $user = User::findOrFail($this->submittingUser);
         $user->update([
             'credits' => $user->credits + $this->credits,
         ]);
@@ -107,7 +106,7 @@ class DocumentsCheck extends Component
         $this->redirect('/review/new', navigate: true);
     }
 
-    public function reject()
+    public function reject(): void
     {
         Document::where('id', $this->id)->update([
             'rejected' => true,

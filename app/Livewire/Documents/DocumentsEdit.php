@@ -9,6 +9,8 @@ use App\Models\Module;
 use App\Models\Semester;
 use App\Models\User;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -16,7 +18,7 @@ use Livewire\Component;
 class DocumentsEdit extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
     #[Validate('required')]
     public string $title = '';
@@ -25,26 +27,24 @@ class DocumentsEdit extends Component
     public string $description = '';
 
     #[Validate('required')]
-    public $module;
+    public int|string|null $module = null;
 
     #[Validate('required')]
-    public $semester;
+    public int|string|null $semester = null;
 
     #[Validate('required')]
-    public $documentType;
+    public int|string|null $documentType = null;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
-        $document = Document::where('id', $this->id)->first();
+        $document = Document::findOrFail($this->id);
 
-        abort_unless($document->user === auth()->user()->id ||
-        in_array(env('GROUP_ADMIN', 'admin'), json_decode(auth()->user()->groups)) ||
-        count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode(auth()->user()->groups))) > 0, 403);
+        abort_unless($document->user === auth()->id() || Gate::allows('editor'), 403);
 
         $this->title = $document->title;
         $this->description = $document->description;
@@ -76,7 +76,7 @@ class DocumentsEdit extends Component
         ]);
     }
 
-    public function save()
+    public function save(): void
     {
         EditedDocument::create([
             'document' => $this->id,
@@ -85,7 +85,7 @@ class DocumentsEdit extends Component
             'module' => $this->module,
             'semester' => $this->semester,
             'document_type' => $this->documentType,
-            'user' => auth()->user()->id,
+            'user' => auth()->id(),
         ]);
 
         Flux::toast(variant: 'success', text: trans('admin.changesSaved'));

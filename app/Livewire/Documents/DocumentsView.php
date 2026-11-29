@@ -6,23 +6,26 @@ use App\Models\Document;
 use App\Models\Rating;
 use App\Models\UnlockedDocument;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentsView extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
-    public $rating;
+    public int|string|null $rating = null;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
         $document = Document::where('documents.id', $this->id)
             ->join('modules', 'modules.id', '=', 'documents.module')
@@ -47,18 +50,18 @@ class DocumentsView extends Component
             ->withCount('ratings')
             ->first();
 
-        abort_if(! $document || (! $document->approved && $document->user !== auth()->user()->id), 404);
+        abort_if(! $document || (! $document->approved && $document->user !== auth()->id()), 404);
 
         $document->description = strip_tags($document->description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
 
         $unlocked = false;
-        $unlockedCount = UnlockedDocument::where('document', $this->id)->where('user', auth()->user()->id)->count();
+        $unlockedCount = UnlockedDocument::where('document', $this->id)->where('user', auth()->id())->count();
         if ($unlockedCount > 0) {
             $unlocked = true;
         }
 
         $hasRated = true;
-        $ratingsCount = Rating::where('document', $this->id)->where('user', auth()->user()->id)->count();
+        $ratingsCount = Rating::where('document', $this->id)->where('user', auth()->id())->count();
         if ($ratingsCount === 0) {
             $hasRated = false;
         }
@@ -75,15 +78,15 @@ class DocumentsView extends Component
         ]);
     }
 
-    public function unlockDocument()
+    public function unlockDocument(): void
     {
-        $user = User::where('id', auth()->user()->id)->first();
-        $document = Document::select('credits', 'downloads')->where('documents.id', $this->id)->first();
+        $user = User::findOrFail(auth()->id());
+        $document = Document::select('id', 'credits', 'downloads')->findOrFail($this->id);
 
         if ($user->credits >= $document->credits) {
             UnlockedDocument::create([
                 'document' => $this->id,
-                'user' => auth()->user()->id,
+                'user' => auth()->id(),
             ]);
             $user->update([
                 'credits' => $user->credits - $document->credits,
@@ -94,9 +97,9 @@ class DocumentsView extends Component
         }
     }
 
-    public function downloadDocument()
+    public function downloadDocument(): ?StreamedResponse
     {
-        $unlockedCount = UnlockedDocument::where('document', $this->id)->where('user', auth()->user()->id)->count();
+        $unlockedCount = UnlockedDocument::where('document', $this->id)->where('user', auth()->id())->count();
         $document = Document::where('documents.id', $this->id)
             ->join('modules', 'modules.id', '=', 'documents.module')
             ->join('files', 'files.document', '=', 'documents.id')
@@ -106,34 +109,35 @@ class DocumentsView extends Component
                 'files.filename',
                 'modules.title as module'
             )
-            ->first();
+            ->firstOrFail();
 
-        if ($unlockedCount > 0 || auth()->user()->id === $document->user || auth()->user()->can('editor')) {
+        if ($unlockedCount > 0 || auth()->id() === $document->user || Gate::allows('editor')) {
             $filename = str_replace(' ', '-', mb_strtolower($document->module.'_'.$document->title));
 
             return Storage::download('documents/'.$document->filename, $filename);
-        } else {
-            // TODO Toast Error
         }
+
+        // TODO Toast Error
+        return null;
     }
 
-    public function sendRating()
+    public function sendRating(): void
     {
-        $document = Document::select('user')->where('documents.id', $this->id)->first();
-        if ($document->user != auth()->user()->id) {
+        $document = Document::select('user')->findOrFail($this->id);
+        if ($document->user != auth()->id()) {
             Rating::create([
                 'document' => $this->id,
                 'rating' => $this->rating,
-                'user' => auth()->user()->id,
+                'user' => auth()->id(),
             ]);
 
-            $user = User::where('id', auth()->user()->id)->first();
+            $user = User::findOrFail(auth()->id());
             $user->update([
                 'credits' => $user->credits + 0.1,
             ]);
 
             if ($this->rating >= 3) {
-                $creator = User::where('id', $document->user)->first();
+                $creator = User::findOrFail($document->user);
                 $creator->update([
                     'credits' => $creator->credits + 0.2,
                 ]);

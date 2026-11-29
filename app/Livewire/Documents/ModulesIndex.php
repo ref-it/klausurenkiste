@@ -4,6 +4,7 @@ namespace App\Livewire\Documents;
 
 use App\Models\Faculty;
 use App\Models\Module;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -13,17 +14,18 @@ class ModulesIndex extends Component
 {
     use WithPagination;
 
-    public $sortBy = 'modules.title';
+    public string $sortBy = 'modules.title';
 
-    public $sortDirection = 'asc';
+    public string $sortDirection = 'asc';
 
     #[Url]
     public ?string $moduleTitle = null;
 
+    /** @var array<int, string> */
     #[Url]
     public array $faculty = [];
 
-    public function render()
+    public function render(): View
     {
         $modulesQuery = Module::query();
 
@@ -63,12 +65,12 @@ class ModulesIndex extends Component
         ]);
     }
 
-    public function updating()
+    public function updating(): void
     {
         $this->resetPage();
     }
 
-    public function sort($column)
+    public function sort(string $column): void
     {
         if ($this->sortBy === $column) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';

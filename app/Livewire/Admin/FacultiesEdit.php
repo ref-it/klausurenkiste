@@ -4,33 +4,34 @@ namespace App\Livewire\Admin;
 
 use App\Models\Faculty;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class FacultiesEdit extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
     public string $titleDE = '';
 
     public string $titleEN = '';
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
-        $faculty = Faculty::where('id', $this->id)->first();
+        $faculty = Faculty::findOrFail($this->id);
         $this->titleDE = $faculty->title_de;
         $this->titleEN = $faculty->title_en;
 
         return view('livewire.admin.faculties-edit');
     }
 
-    public function save()
+    public function save(): void
     {
         Faculty::where('id', $this->id)->update([
             'title_de' => $this->titleDE,

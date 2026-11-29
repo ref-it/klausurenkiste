@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,7 +12,7 @@ class Users extends Component
 {
     use WithPagination;
 
-    public function render()
+    public function render(): View
     {
         $users = User::orderBy('lastname')->paginate(10);
 
@@ -20,7 +21,7 @@ class Users extends Component
         ]);
     }
 
-    public function anonymizeUser($id)
+    public function anonymizeUser(int $id): void
     {
         $uuid = Str::uuid();
         User::where('id', $id)->update([

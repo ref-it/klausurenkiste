@@ -20,6 +20,18 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * The OIDC groups (comma-separated in config) mapped to the given role.
+     *
+     * @return list<string>
+     */
+    private static function groupsFor(string $role): array
+    {
+        $groups = config('services.oidc.groups.'.$role);
+
+        return array_values(array_filter(array_map(trim(...), explode(',', is_string($groups) ? $groups : ''))));
+    }
+
+    /**
      * Bootstrap any application services.
      */
     public function boot(): void
@@ -28,13 +40,17 @@ class AppServiceProvider extends ServiceProvider
             $event->extendSocialite('oidc', KlausurenkisteOidcProvider::class);
         });
 
-        Gate::define('admin', fn (User $user) => in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)));
+        Gate::define('admin', fn (User $user): bool => $user->inAnyGroup(self::groupsFor('admin')));
 
-        Gate::define('editor', fn (User $user) => in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-        count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode($user->groups))) > 0);
+        Gate::define('editor', fn (User $user): bool => $user->inAnyGroup([
+            ...self::groupsFor('admin'),
+            ...self::groupsFor('editor'),
+        ]));
 
-        Gate::define('student', fn (User $user) => in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-        count(array_intersect(explode(',', env('GROUP_EDITOR')), json_decode($user->groups))) > 0 ||
-        count(array_intersect(explode(',', env('GROUP_STUDENT')), json_decode($user->groups))) > 0);
+        Gate::define('student', fn (User $user): bool => $user->inAnyGroup([
+            ...self::groupsFor('admin'),
+            ...self::groupsFor('editor'),
+            ...self::groupsFor('student'),
+        ]));
     }
 }

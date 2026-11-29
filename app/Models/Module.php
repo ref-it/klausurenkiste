@@ -14,11 +14,17 @@ class Module extends Model
         'faculty',
     ];
 
+    /**
+     * @return HasMany<Document, $this>
+     */
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class, 'module');
     }
 
+    /**
+     * @return HasMany<Document, $this>
+     */
     public function documents_available(): HasMany
     {
         return $this->hasMany(Document::class, 'module')

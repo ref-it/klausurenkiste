@@ -3,16 +3,16 @@
 use App\Http\Controllers\Auth\BackchannelLogoutController;
 use App\Models\OidcSession;
 use App\Models\User;
+use App\Services\Auth\KlausurenkisteOidcProvider;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Laravel\Socialite\Facades\Socialite;
 
 Route::get('/auth/login', function () {
     // Store the requested URL in the session
     session()->put('intended_url', url()->previous());
 
     // Redirect to the OIDC provider for authentication
-    return Socialite::driver('oidc')
+    return KlausurenkisteOidcProvider::resolve()
         ->scopes(['profile', 'email', 'groups'])
         ->redirect();
 })->name('login');
@@ -22,7 +22,7 @@ Route::get('/auth/callback', function () {
     $intendedUrl = session('intended_url');
 
     // Get user information from the OIDC provider
-    $oidcUser = Socialite::driver('oidc')->user();
+    $oidcUser = KlausurenkisteOidcProvider::resolve()->user();
 
     // The OIDC `sub` claim is the durable, unique identifier for a user.
     // Fall back to matching existing users by their old `username` key once,
@@ -68,7 +68,7 @@ Route::get('/auth/callback', function () {
 })->name('callback');
 
 Route::get('/auth/logout', function () {
-    $idToken = auth()->user()->oidc_id_token;
+    $idToken = auth()->user()?->oidc_id_token;
     $previousUrl = url()->previous();
 
     OidcSession::where('session_id', session()->getId())->delete();
@@ -79,7 +79,7 @@ Route::get('/auth/logout', function () {
     session()->regenerateToken();
 
     // Tell the OIDC provider to log out the user and redirect back
-    $endSessionEndpoint = Socialite::driver('oidc')->getEndSessionEndpoint();
+    $endSessionEndpoint = KlausurenkisteOidcProvider::resolve()->getEndSessionEndpoint();
 
     if (! $endSessionEndpoint || ! $idToken) {
         return redirect($previousUrl);

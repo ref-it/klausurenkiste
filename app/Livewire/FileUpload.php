@@ -7,11 +7,13 @@ use App\Models\DocumentType;
 use App\Models\File;
 use App\Models\Module;
 use App\Models\Semester;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 class FileUpload extends Component
@@ -25,16 +27,16 @@ class FileUpload extends Component
     public string $description = '';
 
     #[Validate('required')]
-    public $module;
+    public int|string|null $module = null;
 
     #[Validate('required')]
-    public $semester;
+    public int|string|null $semester = null;
 
     #[Validate('required')]
-    public $documentType;
+    public int|string|null $documentType = null;
 
     #[Validate('required|file|mimes:pdf,jpeg,png')]
-    public $file;
+    public ?TemporaryUploadedFile $file = null;
 
     #[Validate('required|numeric')]
     public float $credits = 1;
@@ -42,7 +44,7 @@ class FileUpload extends Component
     #[Validate('accepted')]
     public bool $terms = false;
 
-    public function render()
+    public function render(): View
     {
         if (App::isLocale('en')) {
             $doctypes = DocumentType::orderBy('title_en')->get();
@@ -68,25 +70,29 @@ class FileUpload extends Component
         ]);
     }
 
-    public function updateCredits()
+    public function updateCredits(): void
     {
         if ($this->documentType) {
-            $doctype = DocumentType::where('id', $this->documentType)->first();
+            $doctype = DocumentType::findOrFail($this->documentType);
             $this->credits = (float) $doctype->default_credits;
         } else {
             $this->credits = 1;
         }
     }
 
-    public function removeFile()
+    public function removeFile(): void
     {
-        $this->file->delete();
+        $this->file?->delete();
         $this->file = null;
     }
 
-    public function save()
+    public function save(): void
     {
         $this->validate();
+
+        if (! $this->file instanceof TemporaryUploadedFile) {
+            return;
+        }
 
         $mimetype = $this->file->getMimeType();
 
@@ -117,6 +123,6 @@ class FileUpload extends Component
         ]);
 
         // Toast
-        return $this->redirect('/');
+        $this->redirect('/');
     }
 }

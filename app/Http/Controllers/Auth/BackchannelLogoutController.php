@@ -95,6 +95,9 @@ class BackchannelLogoutController
         return $claims;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function discover(): array
     {
         return Cache::remember(
@@ -106,6 +109,9 @@ class BackchannelLogoutController
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function jwks(string $jwksUri): array
     {
         return Cache::remember(

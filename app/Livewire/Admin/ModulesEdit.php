@@ -5,27 +5,28 @@ namespace App\Livewire\Admin;
 use App\Models\Faculty;
 use App\Models\Module;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ModulesEdit extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
     public string $title;
 
-    public $faculty;
+    public int|string|null $faculty = null;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
         $faculties = Faculty::get();
-        $module = Module::where('id', $this->id)->first();
+        $module = Module::findOrFail($this->id);
         $this->title = $module->title;
         $this->faculty = $module->faculty;
 
@@ -34,7 +35,7 @@ class ModulesEdit extends Component
         ]);
     }
 
-    public function save()
+    public function save(): void
     {
         Module::where('id', $this->id)->update([
             'title' => $this->title,

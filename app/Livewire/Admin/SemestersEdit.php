@@ -4,33 +4,34 @@ namespace App\Livewire\Admin;
 
 use App\Models\Semester;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class SemestersEdit extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
     public string $titleDE = '';
 
     public string $titleEN = '';
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
-        $semester = Semester::where('id', $this->id)->first();
+        $semester = Semester::findOrFail($this->id);
         $this->titleDE = $semester->title_de;
         $this->titleEN = $semester->title_en;
 
         return view('livewire.admin.semesters-edit');
     }
 
-    public function save()
+    public function save(): void
     {
         Semester::where('id', $this->id)->update([
             'title_de' => $this->titleDE,

@@ -42,5 +42,10 @@ return [
         'client_secret' => env('OIDC_CLIENT_SECRET'),
         'redirect' => env('OIDC_REDIRECT_URI'),
         'base_url' => env('OIDC_BASE_URL'),
+        'groups' => [
+            'admin' => env('GROUP_ADMIN', 'admin'),
+            'editor' => env('GROUP_EDITOR', ''),
+            'student' => env('GROUP_STUDENT', ''),
+        ],
     ],
 ];
