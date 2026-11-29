@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -10,23 +12,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $ratings_count
  * @property-read string|null $filename Only available when joined with the files table
  */
+#[Fillable([
+    'title',
+    'description',
+    'module',
+    'semester',
+    'document_type',
+    'user',
+    'credits',
+    'downloads',
+    'approved',
+    'rejected',
+])]
+#[Table(name: 'documents')]
 class Document extends Model
 {
-    protected $table = 'documents';
-
-    protected $fillable = [
-        'title',
-        'description',
-        'module',
-        'semester',
-        'document_type',
-        'user',
-        'credits',
-        'downloads',
-        'approved',
-        'rejected',
-    ];
-
     /**
      * @return HasMany<Rating, $this>
      */

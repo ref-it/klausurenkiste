@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
-class Faculty extends Model
-{
-    protected $table = 'faculties';
-
-    protected $fillable = [
-        'title_de',
-        'title_en',
-    ];
-}
+#[Fillable([
+    'title_de',
+    'title_en',
+])]
+#[Table(name: 'faculties')]
+class Faculty extends Model {}

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
-class UnlockedDocument extends Model
-{
-    protected $table = 'unlocked_documents';
-
-    protected $fillable = [
-        'document',
-        'user',
-    ];
-}
+#[Fillable([
+    'document',
+    'user',
+])]
+#[Table(name: 'unlocked_documents')]
+class UnlockedDocument extends Model {}
