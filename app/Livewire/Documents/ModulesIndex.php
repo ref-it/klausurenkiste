@@ -45,7 +45,7 @@ class ModulesIndex extends Component
             });
         }
 
-        $modulesQuery->tap(fn ($query) => $this->sortBy ? $query->orderBy($this->sortBy, $this->sortDirection) : $query)
+        $modulesQuery->tap(fn ($query) => $this->sortBy ? $query->orderBy($this->sortBy, $this->sortDirection === 'desc' ? 'desc' : 'asc') : $query)
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
             ->select(
                 'modules.id',

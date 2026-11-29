@@ -82,7 +82,7 @@ class DocumentsIndex extends Component
             });
         }
 
-        $documentsQuery->tap(fn ($query) => $this->sortBy ? $query->orderBy($this->sortBy, $this->sortDirection) : $query)
+        $documentsQuery->tap(fn ($query) => $this->sortBy ? $query->orderBy($this->sortBy, $this->sortDirection === 'desc' ? 'desc' : 'asc') : $query)
             ->where('documents.module', $this->id)
             ->where('documents.rejected', false)
             ->where('documents.hidden', false)
