@@ -176,6 +176,7 @@ it('does not unlock without enough credits', function (): void {
 });
 
 it('enforces uniqueness in the database', function (): void {
+    makeDocument(makeUser('owner'));
     UnlockedDocument::create(['document' => 1, 'user' => 1]);
 
     expect(fn () => UnlockedDocument::create(['document' => 1, 'user' => 1]))
@@ -183,13 +184,19 @@ it('enforces uniqueness in the database', function (): void {
 });
 
 it('removes duplicates when adding the unique indexes', function (): void {
+    makeDocument(makeUser('owner'));
+    makeUser('student');
     $migration = require database_path('migrations/2026_12_30_000001_add_unique_indexes_to_ratings_and_unlocked_documents.php');
+    // The foreign keys use the unique indexes
+    $foreignKeys = require database_path('migrations/2026_12_30_000004_add_foreign_keys.php');
+    $foreignKeys->down();
     $migration->down();
     foreach ([[1, 1, 5], [1, 1, 1], [1, 2, 3]] as [$document, $user, $rating]) {
         Rating::create(['document' => $document, 'user' => $user, 'rating' => $rating]);
     }
 
     $migration->up();
+    $foreignKeys->up();
 
     expect(Rating::orderBy('id')->pluck('id')->all())->toBe([1, 3]);
 });
