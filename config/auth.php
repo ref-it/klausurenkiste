@@ -131,4 +131,16 @@ return [
         'student' => env('GROUP_STUDENT', ''),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | OIDC Maximum Age
+    |--------------------------------------------------------------------------
+    |
+    | Minutes after which a user is sent through the OIDC provider again, so
+    | that changed groups take effect. Set to 0 to disable.
+    |
+    */
+
+    'oidc_max_age' => (int) env('OIDC_MAX_AGE', 60),
+
 ];

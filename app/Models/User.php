@@ -21,9 +21,6 @@ use Illuminate\Support\Str;
     'firstname',
     'lastname',
     'avatar',
-    'oidc_token',
-    'oidc_refresh_token',
-    'oidc_id_token',
     'credits',
 ])]
 #[Hidden([

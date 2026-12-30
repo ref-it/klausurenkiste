@@ -128,6 +128,8 @@ return [
     ],
 
     // Colors
+    'exiftool_path' => env('EXIFTOOL_PATH', 'exiftool'),
+
     'color_accent' => env('COLOR_ACCENT', 'indigo'),
 
     // Contact addresses

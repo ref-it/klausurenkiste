@@ -41,6 +41,7 @@
             <flux:field class="col-span-full">
                 <flux:legend>{{ __('admin.title') }}</flux:legend>
                 <flux:input wire:model="title" />
+                <flux:error name="title" />
             </flux:field>
 
             <flux:field>
@@ -56,6 +57,7 @@
                         </flux:select.option>
                     @endforeach
                 </flux:select>
+                <flux:error name="module" />
             </flux:field>
 
             <flux:field>
@@ -71,6 +73,7 @@
                         </flux:select.option>
                     @endforeach
                 </flux:select>
+                <flux:error name="semester" />
             </flux:field>
 
             <flux:field>
@@ -86,6 +89,7 @@
                         </flux:select.option>
                     @endforeach
                 </flux:select>
+                <flux:error name="documentType" />
             </flux:field>
         </div>
 

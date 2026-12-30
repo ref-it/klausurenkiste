@@ -38,12 +38,15 @@
                     </flux:navmenu.item>
                 @endguest
                 @auth
-                    <flux:navmenu.item
-                        icon="log-out"
-                        href="/auth/logout"
-                    >
-                        {{ __('common.logout') }}
-                    </flux:navmenu.item>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <flux:navmenu.item
+                            icon="log-out"
+                            type="submit"
+                        >
+                            {{ __('common.logout') }}
+                        </flux:navmenu.item>
+                    </form>
                 @endauth
             </flux:navmenu>
         </flux:dropdown>

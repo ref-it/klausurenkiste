@@ -52,6 +52,7 @@
             <flux:field class="col-span-full">
                 <flux:legend>{{ __('admin.title') }}</flux:legend>
                 <flux:input wire:model="title" />
+                <flux:error name="title" />
             </flux:field>
 
             <flux:field>
@@ -86,7 +87,8 @@
         
             <flux:field>
                 <flux:label>{{ __('admin.credits') }}</flux:label>
-                <flux:input type="number" wire:model="credits" />
+                <flux:input type="number" min="0" step="any" wire:model="credits" />
+                <flux:error name="credits" />
             </flux:field>
         </div>
 

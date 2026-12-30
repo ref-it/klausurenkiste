@@ -20,37 +20,37 @@ class DocumentsEdit extends Component
     #[Locked]
     public int $id;
 
-    #[Validate('required')]
+    #[Validate('required|string|max:255')]
     public string $title = '';
 
-    #[Validate('required')]
+    #[Validate('required|string|max:50000')]
     public string $description = '';
 
-    #[Validate('required')]
+    #[Validate('required|exists:modules,id')]
     public int|string|null $module = null;
 
-    #[Validate('required')]
+    #[Validate('required|exists:semesters,id')]
     public int|string|null $semester = null;
 
-    #[Validate('required')]
+    #[Validate('required|exists:document_types,id')]
     public int|string|null $documentType = null;
 
     public function mount(int $id): void
     {
         $this->id = $id;
-    }
 
-    public function render(): View
-    {
-        $document = Document::findOrFail($this->id);
-
-        abort_unless($document->user === auth()->id() || Gate::allows('editor'), 403);
+        $document = $this->authorizedDocument();
 
         $this->title = $document->title;
         $this->description = $document->description;
         $this->module = $document->module;
         $this->semester = $document->semester;
         $this->documentType = $document->document_type;
+    }
+
+    public function render(): View
+    {
+        $document = $this->authorizedDocument();
 
         $modules = Module::orderBy('modules.title')
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
@@ -78,6 +78,9 @@ class DocumentsEdit extends Component
 
     public function save(): void
     {
+        $this->authorizedDocument();
+        $this->validate();
+
         EditedDocument::create([
             'document' => $this->id,
             'title' => $this->title,
@@ -90,5 +93,14 @@ class DocumentsEdit extends Component
 
         Flux::toast(variant: 'success', text: trans('admin.changesSaved'));
         $this->redirect('/documents/'.$this->id, navigate: true);
+    }
+
+    private function authorizedDocument(): Document
+    {
+        $document = Document::findOrFail($this->id);
+
+        abort_unless($document->user === auth()->id() || Gate::allows('editor'), 403);
+
+        return $document;
     }
 }

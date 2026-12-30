@@ -115,6 +115,7 @@
                                 <flux:slider.tick :value="$i">{{ $i }}</flux:slider.tick>
                             @endforeach
                         </flux:slider>
+                        <flux:error name="rating" />
                         <div class="flex justify-end mt-6">
                             <flux:button icon="star" wire:click="sendRating">{{ __('documents.sendRating') }}</flux:button>
                         </div>

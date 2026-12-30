@@ -15,6 +15,9 @@ class UnlockedDocuments extends Component
             ->join('modules', 'modules.id', '=', 'documents.module')
             ->join('faculties', 'faculties.id', '=', 'modules.faculty')
             ->where('unlocked_documents.user', Auth::id())
+            ->where('documents.approved', true)
+            ->where('documents.rejected', false)
+            ->where('documents.hidden', false)
             ->select(
                 'documents.id',
                 'documents.title',

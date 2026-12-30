@@ -7,9 +7,11 @@ use App\Models\DocumentType;
 use App\Models\File;
 use App\Models\Module;
 use App\Models\Semester;
+use App\Support\FileMetadata;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -20,25 +22,25 @@ class FileUpload extends Component
 {
     use WithFileUploads;
 
-    #[Validate('required')]
+    #[Validate('required|string|max:255')]
     public string $title = '';
 
-    #[Validate('required')]
+    #[Validate('required|string|max:50000')]
     public string $description = '';
 
-    #[Validate('required')]
+    #[Validate('required|exists:modules,id')]
     public int|string|null $module = null;
 
-    #[Validate('required')]
+    #[Validate('required|exists:semesters,id')]
     public int|string|null $semester = null;
 
-    #[Validate('required')]
+    #[Validate('required|exists:document_types,id')]
     public int|string|null $documentType = null;
 
     #[Validate('required|file|mimes:pdf,jpeg,png')]
     public ?TemporaryUploadedFile $file = null;
 
-    #[Validate('required|numeric')]
+    #[Validate('required|numeric|min:0')]
     public float $credits = 1;
 
     #[Validate('accepted')]
@@ -104,7 +106,7 @@ class FileUpload extends Component
         } elseif ($mimetype === 'image/png') {
             $filename .= '.png';
         }
-        $this->file->storeAs('documents', $filename);
+        $this->storeWithoutMetadata($this->file, $filename);
 
         $document = Document::create([
             'title' => $this->title,
@@ -124,5 +126,19 @@ class FileUpload extends Component
 
         // Toast
         $this->redirect('/');
+    }
+
+    private function storeWithoutMetadata(TemporaryUploadedFile $file, string $filename): void
+    {
+        // exiftool needs a local file whose extension matches its content
+        $path = sys_get_temp_dir().'/'.$filename;
+
+        try {
+            file_put_contents($path, $file->readStream());
+            FileMetadata::strip($path);
+            Storage::putFileAs('documents', $path, $filename);
+        } finally {
+            \Illuminate\Support\Facades\File::delete($path);
+        }
     }
 }

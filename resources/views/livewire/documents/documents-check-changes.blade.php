@@ -39,6 +39,30 @@
             <flux:table.row>
                 <flux:table.cell>
                     <div class="flex gap-2 items-center">
+                        <span class="font-bold">{{ __('documents.semester') }}<span class="font-bold">
+                        @if($oldDocument->semester_id !== $newDocument->semester_id)
+                            <flux:icon.circle-alert variant="micro" class="text-red-600" />
+                        @endif
+                    </div>
+                </flux:table.cell>
+                <flux:table.cell>
+                    @if(app()->getLocale() === "en")
+                        {{ $oldDocument->semester_en }}
+                    @else
+                        {{ $oldDocument->semester_de }}
+                    @endif
+                </flux:table.cell>
+                <flux:table.cell>
+                    @if(app()->getLocale() === "en")
+                        {{ $newDocument->semester_en }}
+                    @else
+                        {{ $newDocument->semester_de }}
+                    @endif
+                </flux:table.cell>
+            </flux:table.row>
+            <flux:table.row>
+                <flux:table.cell>
+                    <div class="flex gap-2 items-center">
                         <span class="font-bold">{{ __('documents.documentType') }}<span class="font-bold">
                         @if($oldDocument->doctype_id !== $newDocument->doctype_id)
                             <flux:icon.circle-alert variant="micro" class="text-red-600" />

@@ -30,12 +30,12 @@
                                 @endif
                             </flux:table.cell>
                             <flux:table.cell>
-                                @if($doc->approved)
-                                    <flux:icon name="circle-check" class="text-green-600 dark:text-green-500" title="{{ __('documents.approved') }}" />
-                                    <span class="sr-only">{{ __('documents.approved') }}</span>
-                                @elseif($doc->rejected)
+                                @if($doc->rejected)
                                     <flux:icon name="circle-x" class="text-red-600 dark:text-red-300" title="{{ __('documents.rejected') }}" />
                                     <span class="sr-only">{{ __('documents.rejected') }}</span>
+                                @elseif($doc->approved)
+                                    <flux:icon name="circle-check" class="text-green-600 dark:text-green-500" title="{{ __('documents.approved') }}" />
+                                    <span class="sr-only">{{ __('documents.approved') }}</span>
                                 @else
                                     <flux:icon name="circle-dot" class="text-zinc-600 dark:text-zinc-300" title="{{ __('documents.pending') }}" />
                                     <span class="sr-only">{{ __('documents.pending') }}</span>
