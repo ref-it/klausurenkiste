@@ -49,4 +49,6 @@ return [
     'title' => 'Title',
     'username' => 'Username',
     'users' => 'Users',
+    'documentRejected' => 'The document has been rejected.',
+    'option' => 'Option',
 ];

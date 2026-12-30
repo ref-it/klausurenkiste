@@ -30,7 +30,7 @@ class DocumentsCheckChangesOverview extends Component
 
     public function render(): View
     {
-        $documentsQuery = EditedDocument::query();
+        $documentsQuery = EditedDocument::query()->pending();
 
         if ($this->documentTitle) {
             $documentsQuery->where('documents.title', 'like', '%'.$this->documentTitle.'%');

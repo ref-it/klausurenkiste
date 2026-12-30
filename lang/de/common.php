@@ -27,4 +27,6 @@ return [
     'sourceCode' => 'Quelltext',
     'translate' => 'Übersetzen',
     'options' => 'Optionen',
+    'yes' => 'Ja',
+    'no' => 'Nein',
 ];

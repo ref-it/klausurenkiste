@@ -1,7 +1,7 @@
 <div class="p-6 sm:px-8 space-y-4">
     <flux:heading size="xl">{{ __('profile.myDocuments') }}</flux:heading>
 
-    <x-navbar-my-documents :documents="$documents->count()" :pendingChanges="0" />
+    <x-navbar-my-documents :documents="$documents->total()" :pendingChanges="$pendingChangesCount" />
 
     <div>
         @if(count($documents) > 0)
@@ -59,6 +59,10 @@
                     @endforeach
                 </flux:table.rows>
             </flux:table>
+
+            <div class="pagination">
+                <flux:pagination :paginator="$documents" />
+            </div>
         @else
             <flux:callout variant="warning" icon="circle-alert" heading="{{ __('admin.noDocuments') }}" />
         @endif

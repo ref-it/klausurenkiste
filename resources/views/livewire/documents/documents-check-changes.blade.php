@@ -100,7 +100,7 @@
     </flux:table>
 
     <div class="flex justify-end gap-2">
-        <flux:button icon="ban">{{ __('common.cancel') }}</flux:button>
+        <flux:button icon="ban" wire:navigate href="{{ route('review.edited') }}">{{ __('common.cancel') }}</flux:button>
         <flux:modal.trigger name="reject">
             <flux:button variant="danger" icon="file-x">{{ __('common.reject') }}</flux:button>
         </flux:modal.trigger>

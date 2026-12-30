@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Enums\ReviewStatus;
 use App\Http\Middleware\RequireRecentOidcLogin;
 use App\Livewire\Admin\Users;
 use App\Livewire\Documents\DocumentsCheck;
 use App\Livewire\Documents\DocumentsCheckChanges;
 use App\Livewire\Documents\DocumentsEdit;
 use App\Livewire\Documents\DocumentsView;
+use App\Livewire\Documents\MyPendingChanges;
 use App\Livewire\FileUpload;
 use App\Models\Document;
 use App\Models\DocumentType;
@@ -363,11 +365,12 @@ it('applies approved changes and discards rejected ones, one at a time', functio
 
     expect($document->refresh()->only(['title', 'description', 'module', 'semester', 'document_type']))->toBe([
         'title' => 'New', 'description' => '<p>new</p>', 'module' => 2, 'semester' => 2, 'document_type' => 2,
-    ])->and(EditedDocument::pluck('id')->all())->toBe([$second->id]);
+    ])->and(EditedDocument::query()->pending()->pluck('id')->all())->toBe([$second->id]);
 
     $review()->assertSee('Unwanted')->call('reject')->assertRedirect('/review/edited');
 
-    expect($document->refresh()->title)->toBe('New')->and(EditedDocument::count())->toBe(0);
+    expect($document->refresh()->title)->toBe('New')
+        ->and(EditedDocument::orderBy('id')->pluck('status')->all())->toBe([ReviewStatus::Approved, ReviewStatus::Rejected]);
 
     actingAs($editor)->get("/documents/{$document->id}/check-changes")->assertNotFound();
 });
@@ -391,3 +394,66 @@ it('keeps only the id token, in the session, and uses it for the logout', functi
     post('/auth/logout')->assertRedirect('https://idp.example/logout')->assertSessionMissing('oidc_id_token');
     assertGuest();
 });
+
+it('keeps one pending change per user and continues editing it', function (): void {
+    $owner = makeUser('owner');
+    // Different IDs for the document and the change
+    makeDocument($owner);
+    $document = makeDocument($owner);
+    $edit = fn () => Livewire::actingAs($owner)->test(DocumentsEdit::class, ['id' => $document->id]);
+
+    $edit()->assertSet('hasPendingChange', false)->set('title', 'First')->call('save')->assertRedirect('/profile/documents/my/changes');
+
+    $review = Livewire::actingAs(makeUser('ed', 'editor'))->test(DocumentsCheckChanges::class, ['id' => $document->id]);
+
+    $edit()->assertSet('hasPendingChange', true)->assertSet('title', 'First')->set('title', 'Second')->call('save');
+
+    actingAs(User::where('username', 'ed')->firstOrFail());
+    $review->call('approve')->assertNotFound();
+
+    expect(EditedDocument::pluck('title')->all())->toBe(['Second'])
+        ->and($document->refresh()->title)->toBe('Doc');
+
+    actingAs($owner)->get('/profile/documents/my/changes')->assertOk()
+        ->assertSee('Second')
+        ->assertSee(route('documents.edit', ['id' => $document->id]))
+        ->assertSee(route('documents.view', ['id' => $document->id]));
+    actingAs($owner)->get('/profile/documents/my')->assertOk();
+    actingAs(User::where('username', 'ed')->firstOrFail())->get('/review/edited')->assertOk()->assertSee('Second');
+});
+
+it('lets users withdraw only their own pending changes', function (): void {
+    $owner = makeUser('owner');
+    $edit = makeEdit(makeDocument($owner), ['module' => 1, 'semester' => 1, 'document_type' => 1]);
+
+    Livewire::actingAs(makeUser('other'))->test(MyPendingChanges::class)->call('withdraw', $edit->id)->call('dismiss', $edit->id);
+    Livewire::actingAs($owner)->test(MyPendingChanges::class)->call('dismiss', $edit->id);
+    expect(EditedDocument::count())->toBe(1);
+
+    Livewire::actingAs($owner)->test(MyPendingChanges::class)
+        ->assertSee(__('documents.withdraw'))
+        ->call('withdraw', $edit->id)
+        ->assertDontSee('New');
+    expect(EditedDocument::count())->toBe(0);
+});
+
+it('shows the result of a review until it is dismissed', function (string $action, string $label): void {
+    $owner = makeUser('owner');
+    $document = makeDocument($owner);
+    $edit = makeEdit($document, ['module' => 1, 'semester' => 1, 'document_type' => 1]);
+
+    $editor = makeUser('ed', 'editor');
+    Livewire::actingAs($editor)->test(DocumentsCheckChanges::class, ['id' => $document->id])->call($action);
+    actingAs($editor)->get('/review/edited')->assertOk()->assertDontSee('/check-changes');
+
+    Livewire::actingAs($owner)->test(DocumentsEdit::class, ['id' => $document->id])->assertSet('hasPendingChange', false);
+
+    $list = Livewire::actingAs($owner)->test(MyPendingChanges::class)
+        ->assertSee(__($label))
+        ->assertDontSee(__('documents.withdraw'))
+        ->call('withdraw', $edit->id);
+    expect(EditedDocument::count())->toBe(1);
+
+    $list->call('dismiss', $edit->id);
+    expect(EditedDocument::count())->toBe(0);
+})->with([['approve', 'documents.approved'], ['reject', 'documents.rejected']]);

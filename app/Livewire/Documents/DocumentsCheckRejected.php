@@ -69,7 +69,7 @@ class DocumentsCheckRejected extends Component
         $documents = $documentsQuery->paginate(10);
 
         $newDocumentsCount = Document::where('approved', false)->where('documents.rejected', false)->count();
-        $editedDocumentsCount = EditedDocument::count();
+        $editedDocumentsCount = EditedDocument::query()->pending()->count();
 
         $doctypes = DocumentType::orderBy('title_de')->get();
 

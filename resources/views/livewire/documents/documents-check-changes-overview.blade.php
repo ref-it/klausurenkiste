@@ -4,7 +4,7 @@
     <div>
         <x-navbar-review
             :newDocuments="$newDocumentsCount"
-            :editedDocuments="$documents->count()" 
+            :editedDocuments="$documents->total()" 
             :rejectedDocuments="$rejectedDocumentsCount"
         />
 
@@ -91,7 +91,7 @@
                             <flux:table.cell>{{ \Carbon\Carbon::parse($doc->updated_at)->format('Y-m-d h:i') }}</flux:table.cell>
                             <flux:table.cell class="flex justify-end gap-2">
                                 <flux:dropdown>
-                                    <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options')" />
+                                    <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
                                     <flux:menu>
                                         <flux:menu.item
                                             icon="eye"

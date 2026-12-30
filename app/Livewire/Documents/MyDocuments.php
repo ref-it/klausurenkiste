@@ -3,6 +3,7 @@
 namespace App\Livewire\Documents;
 
 use App\Models\Document;
+use App\Models\EditedDocument;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -31,6 +32,7 @@ class MyDocuments extends Component
 
         return view('livewire.documents.my-documents', [
             'documents' => $documents,
+            'pendingChangesCount' => EditedDocument::query()->pending()->where('user', Auth::id())->count(),
         ]);
     }
 }

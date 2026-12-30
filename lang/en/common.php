@@ -27,4 +27,6 @@ return [
     'translate' => 'Translate',
     'upload' => 'Upload',
     'view' => 'View',
+    'yes' => 'Yes',
+    'no' => 'No',
 ];

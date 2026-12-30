@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Documents;
 
+use App\Enums\ReviewStatus;
 use App\Models\Document;
 use App\Models\EditedDocument;
 use Flux\Flux;
@@ -22,7 +23,7 @@ class DocumentsCheckChanges extends Component
     public function mount(int $id): void
     {
         $this->id = $id;
-        $this->editId = EditedDocument::where('document', $id)->oldest('id')->firstOrFail()->id;
+        $this->editId = EditedDocument::query()->pending()->where('document', $id)->oldest('id')->firstOrFail()->id;
     }
 
     public function render(): View
@@ -71,7 +72,7 @@ class DocumentsCheckChanges extends Component
     public function approve(): void
     {
         DB::transaction(function (): void {
-            $edit = EditedDocument::lockForUpdate()->findOrFail($this->editId);
+            $edit = EditedDocument::query()->pending()->lockForUpdate()->findOrFail($this->editId);
 
             Document::findOrFail($edit->document)->update([
                 'title' => $edit->title,
@@ -81,7 +82,8 @@ class DocumentsCheckChanges extends Component
                 'document_type' => $edit->document_type,
             ]);
 
-            $edit->delete();
+            // Kept so that the author sees the result
+            $edit->update(['status' => ReviewStatus::Approved]);
         });
 
         $this->finish();
@@ -89,7 +91,10 @@ class DocumentsCheckChanges extends Component
 
     public function reject(): void
     {
-        EditedDocument::findOrFail($this->editId)->delete();
+        DB::transaction(function (): void {
+            EditedDocument::query()->pending()->lockForUpdate()->findOrFail($this->editId)
+                ->update(['status' => ReviewStatus::Rejected]);
+        });
 
         $this->finish();
     }

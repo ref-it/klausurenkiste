@@ -49,4 +49,6 @@ return [
     'title' => 'Titel',
     'username' => 'Anmeldename',
     'users' => 'Benutzer:innen',
+    'documentRejected' => 'Das Dokument wurde abgelehnt.',
+    'option' => 'Option',
 ];

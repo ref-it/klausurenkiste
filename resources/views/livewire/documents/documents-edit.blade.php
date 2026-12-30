@@ -1,6 +1,8 @@
 <div class="p-6 sm:px-8">
     <flux:heading size="xl">{{ __('admin.editDocument') }}</flux:heading>
 
+    <flux:callout class="mt-6" icon="info" heading="{{ $hasPendingChange ? __('documents.editingPendingChange') : __('documents.changesNeedReview') }}" />
+
     <div class="grid md:grid-cols-2 gap-6 mt-8">
         <flux:card class="px-4 pt-2 pb-3">
             <flux:field>

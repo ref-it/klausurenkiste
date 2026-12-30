@@ -10,6 +10,7 @@ use App\Models\Semester;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
@@ -19,6 +20,9 @@ class DocumentsEdit extends Component
 {
     #[Locked]
     public int $id;
+
+    #[Locked]
+    public bool $hasPendingChange = false;
 
     #[Validate('required|string|max:255')]
     public string $title = '';
@@ -41,11 +45,15 @@ class DocumentsEdit extends Component
 
         $document = $this->authorizedDocument();
 
-        $this->title = $document->title;
-        $this->description = $document->description;
-        $this->module = $document->module;
-        $this->semester = $document->semester;
-        $this->documentType = $document->document_type;
+        // Continue with the user's own change if it has not been reviewed yet
+        $source = EditedDocument::query()->pending()->where('document', $id)->where('user', auth()->id())->latest('id')->first() ?? $document;
+
+        $this->hasPendingChange = $source instanceof EditedDocument;
+        $this->title = $source->title;
+        $this->description = $source->description;
+        $this->module = $source->module;
+        $this->semester = $source->semester;
+        $this->documentType = $source->document_type;
     }
 
     public function render(): View
@@ -81,18 +89,25 @@ class DocumentsEdit extends Component
         $this->authorizedDocument();
         $this->validate();
 
-        EditedDocument::create([
-            'document' => $this->id,
-            'title' => $this->title,
-            'description' => $this->description,
-            'module' => $this->module,
-            'semester' => $this->semester,
-            'document_type' => $this->documentType,
-            'user' => auth()->id(),
-        ]);
+        DB::transaction(function (): void {
+            // Also clears the result of an earlier review.
+            // Replace instead of update: the new ID keeps an editor from
+            // approving content that changed while they were reviewing it.
+            EditedDocument::where('document', $this->id)->where('user', auth()->id())->delete();
 
-        Flux::toast(variant: 'success', text: trans('admin.changesSaved'));
-        $this->redirect('/documents/'.$this->id, navigate: true);
+            EditedDocument::create([
+                'document' => $this->id,
+                'title' => $this->title,
+                'description' => $this->description,
+                'module' => $this->module,
+                'semester' => $this->semester,
+                'document_type' => $this->documentType,
+                'user' => auth()->id(),
+            ]);
+        });
+
+        Flux::toast(variant: 'success', text: trans('documents.changesSubmitted'));
+        $this->redirect('/profile/documents/my/changes', navigate: true);
     }
 
     private function authorizedDocument(): Document
